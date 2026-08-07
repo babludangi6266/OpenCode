@@ -7,7 +7,7 @@ import {
   ChevronDown, Star, Sparkles, Monitor, Cpu, Globe2,
   Terminal, FileCode, Boxes, Cloud, Award,
   Users, TrendingUp, CheckCircle2, X, ShieldCheck, Zap,
-  Sliders, Layout, Lock, Activity, MessageSquareQuote, HelpCircle, ChevronRight
+  Sliders, Layout, Lock, Activity, MessageSquareQuote, HelpCircle, ChevronRight, Menu
 } from 'lucide-react';
 import Water from '@/components/ui/water';
 
@@ -555,7 +555,6 @@ function InteractiveCanvasParticles() {
 function AnimatedBackground() {
   return (
     <>
-      {/* Water Shader WebGL ambience */}
       <div className="fixed inset-0 z-[-25] pointer-events-none opacity-40 overflow-hidden" aria-hidden="true">
         <Water
           image="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=2200&q=85"
@@ -579,13 +578,9 @@ function AnimatedBackground() {
       <div className="cyber-grid-3d" aria-hidden="true" />
       <div className="laser-beam-horizontal" aria-hidden="true" />
 
-      {/* Floating Code Streams */}
       <AnimatedCodeStreams />
-
-      {/* Interactive Particle Canvas */}
       <InteractiveCanvasParticles />
 
-      {/* Glowing Orbs */}
       <div className="fixed inset-0 z-[-18] pointer-events-none overflow-hidden" aria-hidden="true">
         <div className="orb orb-1" />
         <div className="orb orb-2" />
@@ -631,6 +626,293 @@ function SectionHeading({ eyebrow, title, description }) {
       <motion.h2 variants={fadeUp} custom={1} className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl lg:text-[3.25rem]">{title}</motion.h2>
       {description && <motion.p variants={fadeUp} custom={2} className="mt-5 text-base leading-8 text-slate-300 md:text-lg">{description}</motion.p>}
     </motion.div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ULTRA-PREMIUM NAVBAR COMPONENT
+   ═══════════════════════════════════════════════════════════════ */
+function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [navScrolled, setNavScrolled] = useState(false);
+
+  useEffect(() => {
+    let ticking = false;
+    const onScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          setNavScrolled(window.scrollY > 30);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <header className={`fixed left-0 right-0 top-0 z-50 transition-all duration-500 ${navScrolled ? 'navbar-scrolled py-2 sm:py-3' : 'py-4 sm:py-5'}`}>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-8">
+        <nav className="navbar-floating-capsule flex items-center justify-between rounded-full p-2 pl-3 sm:px-5 sm:py-2.5">
+          {/* Brand Logo */}
+          <a href="#top" className="group flex items-center gap-3" aria-label="Bablu Dangi Portfolio">
+            <span className="brand-gradient-glow grid size-9 sm:size-10 place-items-center rounded-full text-[#040817] font-extrabold transition-transform duration-300 group-hover:rotate-12">
+              <Code2 size={19} strokeWidth={2.8} />
+            </span>
+            <div className="flex flex-col">
+              <span className="font-display text-base sm:text-lg font-black tracking-tight text-white group-hover:text-[#00f5d4] transition-colors">
+                Bablu Dangi
+              </span>
+              <span className="hidden sm:flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#00f5d4]">
+                <span className="size-1.5 rounded-full bg-[#00f5d4] animate-pulse" />
+                Available for Hire
+              </span>
+            </div>
+          </a>
+
+          {/* Desktop Nav Items */}
+          <div className="hidden lg:flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] p-1 backdrop-blur-md">
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item}
+                href={`#${item.toLowerCase()}`}
+                className="nav-link-pill rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10"
+              >
+                {item}
+              </a>
+            ))}
+          </div>
+
+          {/* Hire Me CTA + Mobile Toggle */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            <a
+              href="mailto:bablu.dangi9788@gmail.com"
+              className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#00f5d4] via-[#3b82f6] to-[#8b5cf6] p-[1.5px] font-bold text-[#040817] shadow-[0_0_25px_rgba(0,245,212,0.25)] transition-all duration-300 hover:scale-[1.04] active:scale-[0.97]"
+            >
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 sm:px-5 sm:py-2 text-xs sm:text-sm font-black text-[#040817] transition-all group-hover:bg-[#00f5d4]">
+                <Mail size={14} className="text-[#040817]" />
+                Hire Me
+              </span>
+            </a>
+
+            <button
+              onClick={() => setMenuOpen((v) => !v)}
+              className="grid size-9 sm:size-10 place-items-center rounded-full border border-white/15 bg-white/10 text-white lg:hidden transition-colors hover:bg-white/20"
+              aria-label="Toggle Navigation Menu"
+              aria-expanded={menuOpen}
+            >
+              {menuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      {/* Mobile Glass Menu Dropdown */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-x-4 top-20 z-40 lg:hidden"
+          >
+            <div className="glass-premium border-glow rounded-3xl p-6 shadow-[0_30px_90px_rgba(0,0,0,0.9)]">
+              <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-4">
+                <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#00f5d4]">Navigation</span>
+                <span className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-300">
+                  <span className="size-2 rounded-full bg-[#00f5d4] animate-pulse" /> Full-Stack &amp; AI Engineer
+                </span>
+              </div>
+              <div className="grid gap-2">
+                {NAV_ITEMS.map((item, idx) => (
+                  <motion.a
+                    key={item}
+                    href={`#${item.toLowerCase()}`}
+                    onClick={() => setMenuOpen(false)}
+                    initial={{ opacity: 0, x: -15 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: idx * 0.05 }}
+                    className="flex items-center justify-between rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/10 hover:text-[#00f5d4]"
+                  >
+                    <span>{item}</span>
+                    <ChevronRight size={16} className="text-slate-500" />
+                  </motion.a>
+                ))}
+              </div>
+
+              {/* Mobile Quick Action Buttons */}
+              <div className="mt-6 pt-4 border-t border-white/10 grid grid-cols-2 gap-3">
+                <a
+                  href="mailto:bablu.dangi9788@gmail.com"
+                  className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 py-3 text-xs font-bold text-white transition-all hover:bg-[#00f5d4] hover:text-[#040817]"
+                >
+                  <Mail size={14} /> Email Me
+                </a>
+                <a
+                  href="tel:+916266007182"
+                  className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 py-3 text-xs font-bold text-white transition-all hover:bg-[#00f5d4] hover:text-[#040817]"
+                >
+                  <Phone size={14} /> Call Me
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ULTRA-PREMIUM FOOTER COMPONENT
+   ═══════════════════════════════════════════════════════════════ */
+function PremiumFooter() {
+  const navLinks = NAV_ITEMS.map((n) => ({ label: n, href: `#${n.toLowerCase()}` }));
+  const projectLinks = PROJECTS.map((p) => ({ label: p.name, href: p.href, badge: p.badge }));
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <footer className="relative border-t border-white/10 footer-bg pt-20 pb-12 overflow-hidden">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 md:px-8 relative z-10">
+
+        {/* Top Banner Card inside Footer */}
+        <div className="footer-cta-card border-glow rounded-[2rem] p-6 sm:p-10 mb-16 relative overflow-hidden">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#00f5d4]/30 bg-[#00f5d4]/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#00f5d4] mb-3">
+                <Sparkles size={14} /> Let's Work Together
+              </div>
+              <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white">Have a project or engineering role in mind?</h3>
+              <p className="mt-2 text-sm sm:text-base text-slate-300 max-w-xl">I am available for full-stack engineering roles, technical consulting, and production platform delivery.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href="mailto:bablu.dangi9788@gmail.com"
+                className="inline-flex items-center gap-2 rounded-full bg-[#00f5d4] px-6 py-3.5 text-sm font-black text-[#040817] shadow-[0_0_30px_rgba(0,245,212,0.3)] transition-all hover:scale-105 hover:bg-white"
+              >
+                Send an Email <ArrowRight size={16} />
+              </a>
+              <a
+                href="tel:+916266007182"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-6 py-3.5 text-sm font-bold text-white backdrop-blur transition-all hover:bg-white/20"
+              >
+                <Phone size={15} /> +91 6266007182
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Main Footer Multi-Column Grid */}
+        <div className="grid gap-10 lg:grid-cols-[1.4fr_0.9fr_1fr_1.1fr] pb-12 border-b border-white/10">
+
+          {/* Col 1: Brand & Bio */}
+          <div>
+            <a href="#top" className="group flex items-center gap-3" aria-label="Bablu Dangi">
+              <span className="brand-gradient-glow grid size-10 place-items-center rounded-full text-[#040817] font-extrabold transition-transform group-hover:rotate-12">
+                <Code2 size={20} strokeWidth={2.8} />
+              </span>
+              <span className="font-display text-xl font-black text-white">Bablu Dangi</span>
+            </a>
+            <p className="mt-4 text-sm leading-7 text-slate-400 max-w-xs">
+              Full-stack engineer specializing in MERN, Java Spring Boot, Agentic AI, RAG architecture, and production DevOps operations.
+            </p>
+            <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-[#00f5d4]">
+              <span className="size-2 rounded-full bg-[#00f5d4] animate-pulse" />
+              <span>Based in Bhubaneswar, Odisha, India</span>
+            </div>
+
+            {/* Social Action Pill Buttons */}
+            <div className="mt-6 flex gap-2.5">
+              {[
+                { href: 'mailto:bablu.dangi9788@gmail.com', icon: Mail, label: 'Email' },
+                { href: 'tel:+916266007182', icon: Phone, label: 'Phone' },
+                { href: 'https://www.linkedin.com/', icon: LinkedinIcon, label: 'LinkedIn', ext: true },
+                { href: 'https://github.com/', icon: GithubIcon, label: 'GitHub', ext: true },
+              ].map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target={s.ext ? '_blank' : undefined}
+                  rel={s.ext ? 'noreferrer' : undefined}
+                  className="grid size-10 place-items-center rounded-xl border border-white/12 bg-white/[0.05] text-slate-300 transition-all duration-300 hover:border-[#00f5d4]/50 hover:bg-[#00f5d4]/15 hover:text-[#00f5d4] hover:-translate-y-1"
+                  aria-label={s.label}
+                >
+                  <s.icon size={16} />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Col 2: Navigation Links */}
+          <div>
+            <h4 className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#00f5d4]">Navigation</h4>
+            <ul className="grid gap-3">
+              {navLinks.map((l) => (
+                <li key={l.label}>
+                  <a href={l.href} className="footer-link text-sm font-semibold flex items-center gap-2">
+                    <span className="text-[#00f5d4] opacity-40">&gt;</span> {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Col 3: Featured Projects */}
+          <div>
+            <h4 className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#00f5d4]">Featured Projects</h4>
+            <ul className="grid gap-3">
+              {projectLinks.map((p) => (
+                <li key={p.label}>
+                  <a href={p.href} target="_blank" rel="noreferrer" className="footer-link text-sm font-semibold flex items-center justify-between gap-2">
+                    <span className="truncate">{p.label}</span>
+                    <span className="text-[10px] font-mono font-bold text-slate-500 shrink-0">Live ↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Col 4: Core Tech Stack Pills */}
+          <div>
+            <h4 className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#00f5d4]">Tech Stack Stacked</h4>
+            <div className="flex flex-wrap gap-2">
+              {['React.js', 'Redux', 'Node.js', 'Express', 'Spring Boot', 'REST APIs', 'Agentic AI', 'RAG', 'Vector DB', 'MongoDB', 'MySQL', 'AWS S3', 'Bunny CDN', 'Hostinger VPS', 'Nginx', 'PM2', 'Docker'].map((t) => (
+                <span key={t} className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-[#00f5d4]/40 hover:text-white transition-all">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Bar & Back to Top Trigger */}
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
+          <p className="text-xs text-slate-400 text-center sm:text-left">
+            © {new Date().getFullYear()} Bablu Dangi. All rights reserved. Built for production excellence.
+          </p>
+
+          <div className="flex items-center gap-4">
+            <p className="flex items-center gap-1.5 text-xs text-slate-400">
+              Made with <Heart size={12} className="text-rose-400 animate-pulse fill-rose-400" /> by Bablu Dangi
+            </p>
+
+            <button
+              onClick={scrollToTop}
+              className="back-to-top-btn flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold tracking-wider"
+              aria-label="Back to top"
+            >
+              <span>TOP</span>
+              <ArrowUpRight size={15} className="-rotate-45" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
   );
 }
 
@@ -760,7 +1042,7 @@ function HeroSection() {
   const opacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
 
   return (
-    <section id="top" className="relative flex min-h-screen items-center overflow-hidden pt-20">
+    <section id="top" className="relative flex min-h-screen items-center overflow-hidden pt-24 sm:pt-28">
       <div className="absolute inset-0 z-0">
         <video autoPlay loop playsInline muted preload="auto" className="absolute inset-0 w-full h-full object-cover opacity-35">
           <source src="/hero_video.mp4" type="video/mp4" />
@@ -875,7 +1157,7 @@ function HeroSection() {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   SERVICES SECTION (NEW CONTENT)
+   SERVICES SECTION
    ═══════════════════════════════════════════════════════════════ */
 function ServicesSection() {
   const [ref, inView] = useMotionInView();
@@ -923,7 +1205,7 @@ function ServicesSection() {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   SKILL MATRIX SECTION (WITH METERS)
+   SKILL MATRIX SECTION
    ═══════════════════════════════════════════════════════════════ */
 function SkillMatrixSection() {
   const [ref, inView] = useMotionInView();
@@ -935,7 +1217,6 @@ function SkillMatrixSection() {
         description="Every tool in this stack was chosen because it solved a real problem in a production system — not because it was trendy."
       />
       <motion.div ref={ref} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={stagger} className="grid gap-8 lg:grid-cols-2">
-        {/* Skill Groups */}
         <div className="grid gap-5">
           {SKILL_GROUPS.map((g, idx) => (
             <motion.div key={g.title} variants={scaleIn} custom={idx} className="glass border-glow rounded-[1.5rem] p-6 transition-all duration-300 hover:-translate-y-1">
@@ -953,7 +1234,6 @@ function SkillMatrixSection() {
           ))}
         </div>
 
-        {/* Skill Meters */}
         <motion.div variants={scaleIn} custom={1} className="glass border-glow rounded-[1.5rem] p-6 sm:p-8 flex flex-col justify-between">
           <div>
             <h3 className="font-display text-2xl font-bold text-white mb-2">Core Proficiency Metrics</h3>
@@ -1067,7 +1347,7 @@ function ProjectCard({ project, index }) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   ARCHITECTURE & SYSTEM DESIGN PRINCIPLES (NEW CONTENT)
+   ARCHITECTURE & SYSTEM DESIGN PRINCIPLES
    ═══════════════════════════════════════════════════════════════ */
 function ArchitectureSection() {
   const [ref, inView] = useMotionInView();
@@ -1097,7 +1377,7 @@ function ArchitectureSection() {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   TESTIMONIALS SECTION (NEW CONTENT)
+   TESTIMONIALS SECTION
    ═══════════════════════════════════════════════════════════════ */
 function TestimonialsSection() {
   const [ref, inView] = useMotionInView();
@@ -1128,7 +1408,7 @@ function TestimonialsSection() {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   FAQ SECTION (NEW CONTENT)
+   FAQ SECTION
    ═══════════════════════════════════════════════════════════════ */
 function FAQSection() {
   const [ref, inView] = useMotionInView();
@@ -1175,71 +1455,9 @@ function FAQSection() {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   FOOTER
-   ═══════════════════════════════════════════════════════════════ */
-function PremiumFooter() {
-  const groups = [
-    { title: 'Navigation', links: NAV_ITEMS.map(n => ({ label: n, href: `#${n.toLowerCase()}` })) },
-    { title: 'Projects', links: PROJECTS.map(p => ({ label: p.name, href: p.href, ext: true })) },
-    { title: 'Connect', links: [
-      { label: 'Email', href: 'mailto:bablu.dangi9788@gmail.com' },
-      { label: 'Phone', href: 'tel:+916266007182' },
-      { label: 'LinkedIn', href: 'https://www.linkedin.com/', ext: true },
-      { label: 'GitHub', href: 'https://github.com/', ext: true },
-    ]},
-  ];
-
-  return (
-    <footer className="relative border-t border-white/10 footer-bg">
-      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 md:px-8">
-        <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
-          <div>
-            <a href="#top" className="group flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-2xl bg-white text-[#040817] shadow-[0_0_30px_rgba(0,245,212,0.2)] transition-transform group-hover:-rotate-6"><Code2 size={18} strokeWidth={2.5} /></span>
-              <span className="font-display text-lg font-bold text-white">Bablu Dangi</span>
-            </a>
-            <p className="mt-4 max-w-xs text-sm leading-7 text-slate-400">Full-stack engineer building production-grade platforms with MERN, Spring Boot, Agentic AI, and modern DevOps.</p>
-            <div className="mt-6 flex gap-3">
-              {[
-                { href: 'mailto:bablu.dangi9788@gmail.com', icon: Mail, label: 'Email' },
-                { href: 'tel:+916266007182', icon: Phone, label: 'Phone' },
-                { href: 'https://www.linkedin.com/', icon: LinkedinIcon, label: 'LinkedIn', ext: true },
-                { href: 'https://github.com/', icon: GithubIcon, label: 'GitHub', ext: true },
-              ].map((s) => (
-                <a key={s.label} href={s.href} target={s.ext ? '_blank' : undefined} rel={s.ext ? 'noreferrer' : undefined} className="grid size-10 place-items-center rounded-xl border border-white/12 bg-white/[0.05] text-slate-400 transition-all duration-300 hover:border-[#00f5d4]/40 hover:bg-[#00f5d4]/12 hover:text-[#00f5d4]" aria-label={s.label}>
-                  <s.icon size={15} />
-                </a>
-              ))}
-            </div>
-          </div>
-          {groups.map((g) => (
-            <div key={g.title}>
-              <h4 className="mb-4 text-[11px] font-bold uppercase tracking-[0.25em] text-[#00f5d4]">{g.title}</h4>
-              <ul className="grid gap-2.5">
-                {g.links.map((l) => (
-                  <li key={l.label}><a href={l.href} target={l.ext ? '_blank' : undefined} rel={l.ext ? 'noreferrer' : undefined} className="footer-link text-sm font-medium">{l.label}</a></li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <div className="mt-14 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-        <div className="mt-6 flex flex-col items-center justify-between gap-3 sm:flex-row">
-          <p className="text-xs text-slate-500">© {new Date().getFullYear()} Bablu Dangi. All rights reserved.</p>
-          <p className="flex items-center gap-1.5 text-xs text-slate-500">Built with <Heart size={11} className="text-rose-400" /> using React, WebGL Shaders, Framer Motion & Tailwind</p>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
-/* ═══════════════════════════════════════════════════════════════
    MAIN APP
    ═══════════════════════════════════════════════════════════════ */
 export default function App() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [navScrolled, setNavScrolled] = useState(false);
-
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.2,
@@ -1254,58 +1472,13 @@ export default function App() {
     return () => lenis.destroy();
   }, []);
 
-  useEffect(() => {
-    let ticking = false;
-    const onScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => { setNavScrolled(window.scrollY > 40); ticking = false; });
-        ticking = true;
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
   return (
     <div className="relative isolate min-h-screen bg-[#040817] text-slate-100">
       <AnimatedBackground />
 
       <div className="relative z-10">
-        {/* NAVBAR */}
-        <header className={`fixed left-0 right-0 top-0 z-50 border-b border-white/10 bg-[#040817]/70 backdrop-blur-2xl transition-all duration-500 ${navScrolled ? 'navbar-scrolled' : ''}`}>
-          <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-5 sm:py-4 md:px-8">
-            <a href="#top" className="group flex items-center gap-3" aria-label="Bablu Dangi">
-              <span className="grid size-9 sm:size-10 place-items-center rounded-2xl bg-white text-[#040817] shadow-[0_0_25px_rgba(0,245,212,0.2)] transition-transform group-hover:-rotate-6"><Code2 size={18} strokeWidth={2.5} /></span>
-              <span className="hidden sm:block font-display text-lg font-bold text-white">Bablu Dangi</span>
-            </a>
-            <div className="hidden lg:flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.06] p-1">
-              {NAV_ITEMS.map((item) => (
-                <a key={item} href={`#${item.toLowerCase()}`} className="rounded-full px-4 py-2 text-sm font-semibold text-slate-300 transition-all hover:bg-white/12 hover:text-white">{item}</a>
-              ))}
-            </div>
-            <a href="mailto:bablu.dangi9788@gmail.com" className="hidden lg:inline-flex rounded-full bg-[#00f5d4] px-5 py-2.5 text-sm font-black text-[#040817] shadow-[0_0_25px_rgba(0,245,212,0.2)] transition-all hover:-translate-y-0.5 hover:bg-white">Hire Me</a>
-            <button onClick={() => setMenuOpen(v => !v)} className="lg:hidden rounded-xl border border-white/10 bg-white/10 px-3 py-2 text-sm font-bold text-white" aria-expanded={menuOpen}>
-              {menuOpen ? <X size={18} /> : 'Menu'}
-            </button>
-          </nav>
-          <AnimatePresence>
-            {menuOpen && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="overflow-hidden lg:hidden"
-              >
-                <div className="mx-4 mb-4 grid gap-1 rounded-2xl border border-white/10 bg-[#0a1128]/95 p-3 backdrop-blur-2xl">
-                  {NAV_ITEMS.map((item) => (
-                    <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setMenuOpen(false)} className="rounded-xl px-4 py-3 font-semibold text-slate-200 hover:bg-white/10">{item}</a>
-                  ))}
-                  <a href="mailto:bablu.dangi9788@gmail.com" className="mt-1 rounded-xl bg-[#00f5d4] px-4 py-3 text-center font-bold text-[#040817]">Hire Me</a>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </header>
+        {/* ULTRA-PREMIUM NAVBAR */}
+        <Navbar />
 
         {/* HERO */}
         <HeroSection />
@@ -1386,7 +1559,7 @@ export default function App() {
 
         <SectionDivider />
 
-        {/* SERVICES (NEW) */}
+        {/* SERVICES */}
         <ServicesSection />
 
         <SectionDivider />
@@ -1426,12 +1599,12 @@ export default function App() {
 
         <SectionDivider />
 
-        {/* ARCHITECTURE PRINCIPLES (NEW) */}
+        {/* ARCHITECTURE PRINCIPLES */}
         <ArchitectureSection />
 
         <SectionDivider />
 
-        {/* TESTIMONIALS (NEW) */}
+        {/* TESTIMONIALS */}
         <TestimonialsSection />
 
         <SectionDivider />
@@ -1500,7 +1673,7 @@ export default function App() {
 
         <SectionDivider />
 
-        {/* FAQ (NEW) */}
+        {/* FAQ */}
         <FAQSection />
 
         <SectionDivider />
@@ -1544,7 +1717,7 @@ export default function App() {
           })()}
         </section>
 
-        {/* FOOTER */}
+        {/* ULTRA-PREMIUM FOOTER */}
         <PremiumFooter />
       </div>
     </div>

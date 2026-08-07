@@ -299,6 +299,72 @@ body {
 }
 
 /* ═══════════════════════════════════════
+   ULTRA-PREMIUM NAVBAR STYLES
+   ═══════════════════════════════════════ */
+.navbar-floating-capsule {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(4, 8, 23, 0.82);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(28px) saturate(1.5);
+  -webkit-backdrop-filter: blur(28px) saturate(1.5);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.navbar-scrolled .navbar-floating-capsule {
+  border-color: rgba(0, 245, 212, 0.3);
+  background: rgba(4, 8, 23, 0.94);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.8),
+    0 0 35px rgba(0, 245, 212, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.brand-gradient-glow {
+  background: linear-gradient(135deg, #00f5d4 0%, #8b5cf6 50%, #ec4899 100%);
+  box-shadow: 0 0 25px rgba(0, 245, 212, 0.35);
+}
+
+.nav-link-pill {
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.nav-link-pill:hover {
+  color: #ffffff;
+}
+
+/* ═══════════════════════════════════════
+   ULTRA-PREMIUM FOOTER STYLES
+   ═══════════════════════════════════════ */
+.footer-bg {
+  background: linear-gradient(180deg, var(--ink) 0%, #060d26 50%, #040714 100%);
+}
+
+.footer-cta-card {
+  border: 1px solid rgba(0, 245, 212, 0.25);
+  background: linear-gradient(135deg, rgba(0, 245, 212, 0.08) 0%, rgba(139, 92, 246, 0.08) 50%, rgba(236, 72, 153, 0.06) 100%);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(24px);
+}
+
+.back-to-top-btn {
+  border: 1px solid rgba(0, 245, 212, 0.3);
+  background: rgba(0, 245, 212, 0.1);
+  color: #00f5d4;
+  box-shadow: 0 0 20px rgba(0, 245, 212, 0.2);
+  transition: all 0.3s ease;
+}
+
+.back-to-top-btn:hover {
+  background: #00f5d4;
+  color: #040817;
+  box-shadow: 0 0 30px rgba(0, 245, 212, 0.5);
+  transform: translateY(-3px);
+}
+
+/* ═══════════════════════════════════════
    SKILL MARQUEE
    ═══════════════════════════════════════ */
 .skill-marquee {
@@ -464,31 +530,6 @@ body {
   background: linear-gradient(90deg, #00f5d4, #8b5cf6, #ec4899);
   box-shadow: 0 0 15px rgba(0, 245, 212, 0.6);
   transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* ═══════════════════════════════════════
-   NAVBAR
-   ═══════════════════════════════════════ */
-.navbar-scrolled {
-  background: rgba(4, 8, 23, 0.92) !important;
-  border-bottom-color: rgba(0, 245, 212, 0.15) !important;
-  box-shadow: 0 4px 50px rgba(0, 0, 0, 0.5);
-}
-
-/* ═══════════════════════════════════════
-   FOOTER
-   ═══════════════════════════════════════ */
-.footer-bg {
-  background: linear-gradient(180deg, var(--ink), rgba(8, 15, 38, 0.98));
-}
-.footer-link {
-  color: rgba(203, 213, 225, 0.85);
-  transition: color 0.3s ease, transform 0.3s ease;
-  display: inline-block;
-}
-.footer-link:hover {
-  color: var(--cyber);
-  transform: translateX(4px);
 }
 
 /* ═══════════════════════════════════════
