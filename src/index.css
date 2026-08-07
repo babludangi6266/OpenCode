@@ -47,7 +47,7 @@ body {
 }
 
 /* ═══════════════════════════════════════
-   VIBRANT HIGH-END ANIMATED BACKGROUND
+   ANIMATED BACKGROUND & MESH GRADIENTS
    ═══════════════════════════════════════ */
 .mesh-bg {
   position: fixed;
@@ -80,7 +80,7 @@ body {
   100% { transform: rotate(-6deg) scale(1.03); }
 }
 
-/* 3D Cyber Laser Grid Floor & Ceiling */
+/* 3D Cyber Grid Floor & Ceiling */
 .cyber-grid-3d {
   position: fixed;
   inset: 0;
@@ -180,7 +180,55 @@ body {
   45% { transform: translate(70px, 80px) scale(1.15); }
 }
 
-/* Glowing Circuit & Cyber Stream Overlay */
+/* ═══════════════════════════════════════
+   ANIMATED CODING BG STREAMS & SNIPPETS
+   ═══════════════════════════════════════ */
+.coding-bg-stream {
+  position: fixed;
+  inset: 0;
+  z-index: -11;
+  pointer-events: none;
+  overflow: hidden;
+  font-family: 'JetBrains Mono', monospace;
+  opacity: 0.18;
+}
+
+.code-line-float {
+  position: absolute;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: 0 0 10px rgba(0, 245, 212, 0.6);
+  animation: codeFloatDown linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes codeFloatDown {
+  0%   { transform: translateY(-100px); opacity: 0; }
+  10%  { opacity: 0.8; }
+  90%  { opacity: 0.8; }
+  100% { transform: translateY(115vh); opacity: 0; }
+}
+
+/* Floating Code Window Widget */
+.floating-code-card {
+  position: absolute;
+  border-radius: 1rem;
+  border: 1px solid rgba(0, 245, 212, 0.25);
+  background: rgba(4, 8, 23, 0.85);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(0, 245, 212, 0.15);
+  backdrop-filter: blur(16px);
+  font-family: 'JetBrains Mono', monospace;
+  pointer-events: none;
+  animation: floatWidget 8s ease-in-out infinite alternate;
+}
+
+@keyframes floatWidget {
+  0%   { transform: translateY(0px) rotate(0deg); }
+  100% { transform: translateY(-18px) rotate(1.5deg); }
+}
+
+/* Circuit Overlay */
 .circuit-overlay {
   position: fixed;
   inset: 0;
@@ -267,8 +315,7 @@ body {
    PROJECT CARDS & HOVERS
    ═══════════════════════════════════════ */
 .project-card {
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.5s ease;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease;
 }
 .project-card:hover {
   transform: translateY(-8px);
@@ -323,7 +370,6 @@ body {
   box-shadow: 0 0 15px rgba(139, 92, 246, 0.2);
 }
 
-/* Project image wrapper */
 .project-img-wrap {
   position: relative;
   overflow: hidden;
@@ -353,7 +399,7 @@ body {
 }
 
 /* ═══════════════════════════════════════
-   SVG TECH VISUALS
+   SVG TECH VISUALS & ANIMATIONS
    ═══════════════════════════════════════ */
 .tech-visual {
   display: block;
@@ -403,6 +449,24 @@ body {
 }
 
 /* ═══════════════════════════════════════
+   PROGRESS METERS
+   ═══════════════════════════════════════ */
+.skill-progress-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  position: relative;
+}
+.skill-progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #00f5d4, #8b5cf6, #ec4899);
+  box-shadow: 0 0 15px rgba(0, 245, 212, 0.6);
+  transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ═══════════════════════════════════════
    NAVBAR
    ═══════════════════════════════════════ */
 .navbar-scrolled {
@@ -428,7 +492,7 @@ body {
 }
 
 /* ═══════════════════════════════════════
-   STATUS PULSE
+   STATUS PULSE & ROTATION
    ═══════════════════════════════════════ */
 .status-pulse {
   animation: statusPulse 1.8s ease-in-out infinite;
@@ -436,6 +500,14 @@ body {
 }
 @keyframes statusPulse {
   50% { filter: brightness(1.8); opacity: 0.6; transform: scale(1.35); }
+}
+
+.spin-slow {
+  animation: spinSlow 25s linear infinite;
+}
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
 
 /* ═══════════════════════════════════════
@@ -503,6 +575,9 @@ a, button {
   .timeline-line, .timeline-dot {
     display: none;
   }
+  .floating-code-card {
+    display: none;
+  }
 }
 
 /* ═══════════════════════════════════════
@@ -510,7 +585,7 @@ a, button {
    ═══════════════════════════════════════ */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .skill-marquee, .status-pulse, .laser-beam-horizontal { animation: none; }
+  .skill-marquee, .status-pulse, .laser-beam-horizontal, .spin-slow, .code-line-float { animation: none; }
   .mesh-bg::before { animation: none; }
   .orb-1, .orb-2, .orb-3, .orb-4, .orb-5 { animation: none; }
   .project-card:hover { transform: none; }

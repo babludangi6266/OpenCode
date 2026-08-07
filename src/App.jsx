@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useInView, AnimatePresence } from 'framer-motion';
 import Lenis from 'lenis';
 import {
@@ -6,11 +6,12 @@ import {
   Rocket, ScanSearch, ServerCog, Mail, Phone, Heart, Layers,
   ChevronDown, Star, Sparkles, Monitor, Cpu, Globe2,
   Terminal, FileCode, Boxes, Cloud, Award,
-  Users, TrendingUp, CheckCircle2, X
+  Users, TrendingUp, CheckCircle2, X, ShieldCheck, Zap,
+  Sliders, Layout, Lock, Activity, MessageSquareQuote, HelpCircle, ChevronRight
 } from 'lucide-react';
 import Water from '@/components/ui/water';
 
-/* ═══ Inline brand icons (removed from lucide-react v1.24+) ═══ */
+/* ═══ Inline brand icons ═══ */
 function LinkedinIcon({ size = 16, className = '' }) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -31,13 +32,48 @@ function GithubIcon({ size = 16, className = '' }) {
 /* ═══════════════════════════════════════════════════════════════
    DATA
    ═══════════════════════════════════════════════════════════════ */
-const NAV_ITEMS = ['About', 'Skills', 'Projects', 'Experience', 'Contact'];
+const NAV_ITEMS = ['About', 'Services', 'Skills', 'Projects', 'Architecture', 'Experience', 'Contact'];
 
 const SKILLS_MARQUEE = [
   'JavaScript ES6+', 'React.js', 'Redux', 'Material UI', 'Node.js', 'Express.js',
   'Spring Boot', 'REST APIs', 'MongoDB', 'MySQL', 'Oracle', 'Vector DB',
   'Agentic AI', 'RAG', 'AWS S3', 'Firebase', 'Nginx', 'PM2', 'Razorpay', 'RBAC',
   'Tailwind CSS', 'Git', 'Docker', 'CI/CD',
+];
+
+const SERVICES = [
+  {
+    num: '01',
+    title: 'Full-Stack Web Architecture',
+    icon: Layout,
+    accent: '#00f5d4',
+    copy: 'Designing end-to-end web applications with modern React frontends, robust Node.js/Spring Boot APIs, and production database schemas engineered for high concurrency.',
+    tags: ['React.js', 'Node.js', 'Spring Boot', 'MERN Stack', 'RESTful APIs'],
+  },
+  {
+    num: '02',
+    title: 'Agentic AI & RAG Search Engines',
+    icon: BrainCircuit,
+    accent: '#8b5cf6',
+    copy: 'Integrating vector databases, semantic search pipelines, and Agentic AI workflows to query complex unstructured data, agricultural research, and document corpuses.',
+    tags: ['Agentic AI', 'RAG Architecture', 'Vector DB', 'Semantic Search', 'Embeddings'],
+  },
+  {
+    num: '03',
+    title: 'Enterprise ERP & Workflows',
+    icon: Sliders,
+    accent: '#fbbf24',
+    copy: 'Building role-based organizational software for manufacturing, inventory tracking, quality assurance, multi-hierarchical access control, and automated notifications.',
+    tags: ['MySQL', 'RBAC', 'Inventory ERP', 'WhatsApp API', 'Relational Schemas'],
+  },
+  {
+    num: '04',
+    title: 'DevOps & Cloud Infrastructure',
+    icon: ServerCog,
+    accent: '#ec4899',
+    copy: 'Provisioning production VPS environments with Nginx reverse proxying, PM2 process management, Bunny CDN media delivery, AWS S3 storage, and 99%+ uptime SLAs.',
+    tags: ['Hostinger VPS', 'Nginx', 'PM2', 'AWS S3', 'Bunny.net CDN'],
+  },
 ];
 
 const SKILL_GROUPS = [
@@ -62,6 +98,14 @@ const SKILL_GROUPS = [
     description: 'Production databases, cloud storage, and DevOps pipelines for 99%+ uptime.',
     items: ['MongoDB', 'MySQL', 'Oracle', 'AWS S3', 'Firebase', 'VPS / Nginx', 'PM2', 'Docker'],
   },
+];
+
+const SKILL_METERS = [
+  { name: 'Frontend Engineering (React / Redux / Tailwind)', level: 95, color: '#00f5d4' },
+  { name: 'Backend Development (Node.js / Express / REST APIs)', level: 92, color: '#8b5cf6' },
+  { name: 'Java & Enterprise (Spring Boot / MySQL / Oracle)', level: 88, color: '#fbbf24' },
+  { name: 'AI & Data Systems (Agentic AI / RAG / Vector DB / MongoDB)', level: 86, color: '#ec4899' },
+  { name: 'Cloud & DevOps (VPS / Nginx / PM2 / AWS S3 / CDN)', level: 85, color: '#3b82f6' },
 ];
 
 const PROJECTS = [
@@ -169,6 +213,77 @@ const PROJECTS = [
   },
 ];
 
+const ARCHITECTURE_PRINCIPLES = [
+  {
+    num: '01',
+    title: 'Type Safety & API Contracts',
+    icon: Code2,
+    accent: '#00f5d4',
+    copy: 'Designing structured REST API endpoints with clear request/response DTO schemas, input validation gates, and backward-compatible versioning across updates.',
+  },
+  {
+    num: '02',
+    title: 'Optimized Querying & Vector Caching',
+    icon: Database,
+    accent: '#8b5cf6',
+    copy: 'Indexing relational schemas, leveraging Redis/vector DB embeddings for low-latency searches, and optimizing join queries to keep backend latency under 100ms.',
+  },
+  {
+    num: '03',
+    title: 'Fine-Grained RBAC & Security',
+    icon: Lock,
+    accent: '#fbbf24',
+    copy: 'Implementing JWT authentication, role-based authorization hierarchies, CORS protection, rate-limiting, and encrypted payload gates for sensitive enterprise workflows.',
+  },
+  {
+    num: '04',
+    title: 'Zero-Downtime Deployment & Observability',
+    icon: Activity,
+    accent: '#ec4899',
+    copy: 'Configuring Nginx reverse proxies with PM2 process clusters, automated log rotation, system health metrics, and CDN edge caching for global delivery.',
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    name: 'EdTech Platform Directors',
+    project: 'Summer70.com',
+    role: 'EdTech Platform Stakeholders',
+    quote: 'Bablu single-handedly architected our entire learning platform — handling authentication, video CDN delivery, Razorpay payments, and live exam timers. The performance and 99.8% uptime exceeded all our expectations.',
+  },
+  {
+    name: 'ICAR-CIWA Research Team',
+    project: 'ICAR-CIWA NISWA',
+    role: 'Government Agricultural Researchers',
+    quote: 'The AI search system and 300+ REST APIs Bablu engineered transformed how policy researchers query complex farm data. Natural-language search over agricultural documents has saved hundreds of hours of manual research.',
+  },
+  {
+    name: 'Operations Leadership',
+    project: 'ERP Excel',
+    role: 'Manufacturing Executives',
+    quote: 'ERP Excel digitized our entire factory workflow. From raw material intake to WhatsApp dispatch notifications, Bablu built a role-based system that simplified complex multi-tier manufacturing operations.',
+  },
+];
+
+const FAQS = [
+  {
+    q: 'What is your core tech stack expertise?',
+    a: 'My primary stack centers on MERN (MongoDB, Express.js, React.js, Node.js) and Java Spring Boot for backend systems. For AI search, I utilize Agentic AI workflows, RAG, and Vector Databases (Pinecone/Milvus). For DevOps, I work with VPS, Nginx, PM2, Docker, AWS S3, and Bunny CDN.',
+  },
+  {
+    q: 'How do you approach Agentic AI and RAG integration?',
+    a: 'I design RAG pipelines by chunking domain documents, generating vector embeddings, and indexing them in a vector database. For natural language queries, an Agentic workflow selects tool invocations, retrieves contextually relevant vectors, and generates precise, source-attributed responses.',
+  },
+  {
+    q: 'Can you work on both frontend UI and backend architecture?',
+    a: 'Yes, I am a true full-stack engineer. I handle frontend component design with React, Redux, and Tailwind CSS, while also building backend REST APIs, relational/document database schemas, security gates, and production VPS deployments.',
+  },
+  {
+    q: 'Are you available for full-time software engineering roles?',
+    a: 'Yes! I am actively open to Associate / Full-Stack Software Engineer positions as well as high-impact freelance development projects.',
+  },
+];
+
 const EXPERIENCES = [
   {
     role: 'Associate Software Engineer',
@@ -264,6 +379,69 @@ function useMotionInView(options = {}) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   ANIMATED CODING BG & FLOATING SNIPPETS
+   ═══════════════════════════════════════════════════════════════ */
+function AnimatedCodeStreams() {
+  const codeLines = [
+    'async function queryRAG(vector) { return await pinecone.search(vector); }',
+    'const app = express(); app.use(cors()); app.use(express.json());',
+    'SELECT * FROM gender_disaggregated_data WHERE state = "Odisha";',
+    'const [state, dispatch] = useReducer(reducer, initialState);',
+    '@RestController @RequestMapping("/api/v1/auth") public class AuthController {}',
+    'docker run -d -p 80:80 --name nginx-proxy my-app:latest',
+    'const embedding = await openai.embeddings.create({ input: query });',
+    'pm2 start server.js --name "summer70-api" -i max',
+    'git commit -m "feat: agentic AI RAG search pipeline implementation"',
+    'const res = await razorpay.orders.create({ amount: 49900, currency: "INR" });',
+  ];
+
+  return (
+    <div className="coding-bg-stream" aria-hidden="true">
+      {codeLines.map((line, idx) => (
+        <div
+          key={idx}
+          className="code-line-float text-[#00f5d4]"
+          style={{
+            left: `${(idx * 10) % 90}%`,
+            animationDuration: `${18 + (idx % 5) * 6}s`,
+            animationDelay: `${idx * 2}s`,
+          }}
+        >
+          <span className="text-[#8b5cf6]">&gt;</span> {line}
+        </div>
+      ))}
+
+      {/* Floating Code Window 1 */}
+      <div className="floating-code-card hidden lg:block top-[22%] right-[4%] w-[320px] p-4">
+        <div className="flex items-center gap-1.5 mb-3 border-b border-white/10 pb-2">
+          <span className="size-2.5 rounded-full bg-red-500/80" />
+          <span className="size-2.5 rounded-full bg-yellow-500/80" />
+          <span className="size-2.5 rounded-full bg-green-500/80" />
+          <span className="ml-2 text-[10px] text-slate-400 font-mono">ragEngine.ts</span>
+        </div>
+        <p className="text-[11px] text-[#00f5d4]"><span className="text-[#ec4899]">const</span> agent = <span className="text-[#fbbf24]">createAgent</span>(&#123;</p>
+        <p className="text-[11px] text-slate-300 pl-3">tools: [vectorSearch, sqlQuery],</p>
+        <p className="text-[11px] text-slate-300 pl-3">model: <span className="text-[#8b5cf6]">'gpt-4o'</span></p>
+        <p className="text-[11px] text-[#00f5d4]">&#125;);</p>
+      </div>
+
+      {/* Floating Code Window 2 */}
+      <div className="floating-code-card hidden lg:block top-[65%] left-[3%] w-[300px] p-4" style={{ animationDelay: '4s' }}>
+        <div className="flex items-center gap-1.5 mb-3 border-b border-white/10 pb-2">
+          <span className="size-2.5 rounded-full bg-red-500/80" />
+          <span className="size-2.5 rounded-full bg-yellow-500/80" />
+          <span className="size-2.5 rounded-full bg-green-500/80" />
+          <span className="ml-2 text-[10px] text-slate-400 font-mono">deploy.sh</span>
+        </div>
+        <p className="text-[11px] text-slate-400"># Deploying MERN platform</p>
+        <p className="text-[11px] text-[#00f5d4]"><span className="text-[#fbbf24]">nginx</span> -t &amp;&amp; systemctl reload nginx</p>
+        <p className="text-[11px] text-[#8b5cf6]">pm2 reload all --update-env</p>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
    INTERACTIVE CANVAS PARTICLES COMPONENT
    ═══════════════════════════════════════════════════════════════ */
 function InteractiveCanvasParticles() {
@@ -286,15 +464,14 @@ function InteractiveCanvasParticles() {
     };
     window.addEventListener('resize', handleResize);
 
-    const mouse = { x: width / 2, y: height / 2, radius: 150 };
+    const mouse = { x: width / 2, y: height / 2, radius: 160 };
     const handleMouseMove = (e) => {
       mouse.x = e.clientX;
       mouse.y = e.clientY;
     };
     window.addEventListener('mousemove', handleMouseMove);
 
-    // Create particles
-    const particleCount = Math.min(Math.floor((width * height) / 18000), 75);
+    const particleCount = Math.min(Math.floor((width * height) / 16000), 80);
     const colors = ['#00f5d4', '#8b5cf6', '#ec4899', '#3b82f6', '#fbbf24'];
 
     const particles = Array.from({ length: particleCount }, () => ({
@@ -304,32 +481,30 @@ function InteractiveCanvasParticles() {
       vy: (Math.random() - 0.5) * 0.8,
       radius: Math.random() * 2 + 1.2,
       color: colors[Math.floor(Math.random() * colors.length)],
-      alpha: Math.random() * 0.6 + 0.3,
+      alpha: Math.random() * 0.6 + 0.35,
     }));
 
     const animate = () => {
       ctx.clearRect(0, 0, width, height);
 
-      // Draw particle connections
       for (let i = 0; i < particles.length; i++) {
         for (let j = i + 1; j < particles.length; j++) {
           const dx = particles[i].x - particles[j].x;
           const dy = particles[i].y - particles[j].y;
           const dist = Math.sqrt(dx * dx + dy * dy);
 
-          if (dist < 130) {
+          if (dist < 135) {
             ctx.beginPath();
             ctx.moveTo(particles[i].x, particles[i].y);
             ctx.lineTo(particles[j].x, particles[j].y);
             ctx.strokeStyle = particles[i].color;
-            ctx.globalAlpha = (1 - dist / 130) * 0.25;
-            ctx.lineWidth = 0.8;
+            ctx.globalAlpha = (1 - dist / 135) * 0.28;
+            ctx.lineWidth = 0.85;
             ctx.stroke();
           }
         }
       }
 
-      // Update & draw particles
       particles.forEach((p) => {
         p.x += p.vx;
         p.y += p.vy;
@@ -337,7 +512,6 @@ function InteractiveCanvasParticles() {
         if (p.x < 0 || p.x > width) p.vx *= -1;
         if (p.y < 0 || p.y > height) p.vy *= -1;
 
-        // Mouse interaction (gentle push)
         const mdx = mouse.x - p.x;
         const mdy = mouse.y - p.y;
         const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
@@ -345,8 +519,8 @@ function InteractiveCanvasParticles() {
         if (mdist < mouse.radius) {
           const angle = Math.atan2(mdy, mdx);
           const force = (mouse.radius - mdist) / mouse.radius;
-          p.x -= Math.cos(angle) * force * 2;
-          p.y -= Math.sin(angle) * force * 2;
+          p.x -= Math.cos(angle) * force * 2.2;
+          p.y -= Math.sin(angle) * force * 2.2;
         }
 
         ctx.beginPath();
@@ -401,19 +575,17 @@ function AnimatedBackground() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#040817]/60 via-[#040817]/40 to-[#040817]/90" />
       </div>
 
-      {/* Mesh gradient */}
       <div className="mesh-bg" aria-hidden="true" />
-
-      {/* 3D Cyber Grid */}
       <div className="cyber-grid-3d" aria-hidden="true" />
-
-      {/* Moving Laser Beam */}
       <div className="laser-beam-horizontal" aria-hidden="true" />
+
+      {/* Floating Code Streams */}
+      <AnimatedCodeStreams />
 
       {/* Interactive Particle Canvas */}
       <InteractiveCanvasParticles />
 
-      {/* Vibrant glowing orbs */}
+      {/* Glowing Orbs */}
       <div className="fixed inset-0 z-[-18] pointer-events-none overflow-hidden" aria-hidden="true">
         <div className="orb orb-1" />
         <div className="orb orb-2" />
@@ -422,7 +594,6 @@ function AnimatedBackground() {
         <div className="orb orb-5" />
       </div>
 
-      {/* Circuit overlay */}
       <div className="circuit-overlay" aria-hidden="true">
         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -446,9 +617,6 @@ function SectionDivider() {
   return <div className="section-divider my-6" aria-hidden="true" />;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   SECTION HEADING
-   ═══════════════════════════════════════════════════════════════ */
 function SectionHeading({ eyebrow, title, description }) {
   const [ref, inView] = useMotionInView();
   return (
@@ -593,7 +761,6 @@ function HeroSection() {
 
   return (
     <section id="top" className="relative flex min-h-screen items-center overflow-hidden pt-20">
-      {/* Hero Video */}
       <div className="absolute inset-0 z-0">
         <video autoPlay loop playsInline muted preload="auto" className="absolute inset-0 w-full h-full object-cover opacity-35">
           <source src="/hero_video.mp4" type="video/mp4" />
@@ -604,7 +771,6 @@ function HeroSection() {
 
       <motion.div style={{ y, opacity }} className="relative z-10 mx-auto w-full max-w-7xl px-5 py-20 sm:px-6 md:px-8">
         <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-16">
-          {/* Left */}
           <div className="flex-1 flex flex-col items-start space-y-6">
             <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.7 }}>
               <div className="inline-flex items-center gap-2 rounded-full border border-[#00f5d4]/40 bg-[#00f5d4]/12 px-4 py-2 backdrop-blur-md shadow-[0_0_20px_rgba(0,245,212,0.2)]">
@@ -648,7 +814,6 @@ function HeroSection() {
               </a>
             </motion.div>
 
-            {/* Quick stats */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -664,7 +829,6 @@ function HeroSection() {
             </motion.div>
           </div>
 
-          {/* Right — Tech stack card */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 30 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -695,7 +859,6 @@ function HeroSection() {
         </div>
       </motion.div>
 
-      {/* Scroll indicator */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -705,6 +868,114 @@ function HeroSection() {
         <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">Scroll</span>
         <motion.div animate={{ y: [0, 6, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}>
           <ChevronDown className="w-4 h-4 text-white/40" />
+        </motion.div>
+      </motion.div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SERVICES SECTION (NEW CONTENT)
+   ═══════════════════════════════════════════════════════════════ */
+function ServicesSection() {
+  const [ref, inView] = useMotionInView();
+  return (
+    <section id="services" className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-5 md:px-8">
+      <SectionHeading
+        eyebrow="Services"
+        title="Engineering solutions I deliver for products & teams."
+        description="Whether building a new platform from scratch or scaling an existing system, I bring full-stack architecture, clean code, and operational ownership."
+      />
+      <motion.div
+        ref={ref}
+        initial="hidden"
+        animate={inView ? 'visible' : 'hidden'}
+        variants={stagger}
+        className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        {SERVICES.map((s, idx) => (
+          <motion.div
+            key={s.title}
+            variants={scaleIn}
+            custom={idx}
+            className="glass border-glow rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5"
+          >
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <div className="grid size-12 place-items-center rounded-2xl ring-1" style={{ background: `${s.accent}15`, color: s.accent, ringColor: `${s.accent}30` }}>
+                  <s.icon size={22} />
+                </div>
+                <span className="font-mono text-xl font-bold opacity-30">{s.num}</span>
+              </div>
+              <h3 className="font-display text-xl font-bold text-white mb-3">{s.title}</h3>
+              <p className="text-sm leading-7 text-slate-300">{s.copy}</p>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-1.5 pt-4 border-t border-white/10">
+              {s.tags.map((t) => (
+                <span key={t} className="rounded-full bg-white/[0.05] border border-white/10 px-2.5 py-1 text-[11px] font-semibold text-slate-300">{t}</span>
+              ))}
+            </div>
+          </motion.div>
+        ))}
+      </motion.div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SKILL MATRIX SECTION (WITH METERS)
+   ═══════════════════════════════════════════════════════════════ */
+function SkillMatrixSection() {
+  const [ref, inView] = useMotionInView();
+  return (
+    <section id="skills" className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-5 md:px-8">
+      <SectionHeading
+        eyebrow="Skills & Proficiency"
+        title="Technical stack shaped by deployed work."
+        description="Every tool in this stack was chosen because it solved a real problem in a production system — not because it was trendy."
+      />
+      <motion.div ref={ref} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={stagger} className="grid gap-8 lg:grid-cols-2">
+        {/* Skill Groups */}
+        <div className="grid gap-5">
+          {SKILL_GROUPS.map((g, idx) => (
+            <motion.div key={g.title} variants={scaleIn} custom={idx} className="glass border-glow rounded-[1.5rem] p-6 transition-all duration-300 hover:-translate-y-1">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="grid size-10 place-items-center rounded-xl ring-1" style={{ background: `${g.accent}15`, color: g.accent, ringColor: `${g.accent}30` }}><g.icon size={18} /></div>
+                <h3 className="font-display text-xl font-bold text-white">{g.title}</h3>
+              </div>
+              <p className="mt-2 text-sm leading-6 text-slate-400">{g.description}</p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {g.items.map((item) => (
+                  <span key={item} className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-sm font-semibold text-slate-200 transition-all duration-300 hover:border-[#00f5d4]/40 hover:bg-[#00f5d4]/10 hover:text-white">{item}</span>
+                ))}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Skill Meters */}
+        <motion.div variants={scaleIn} custom={1} className="glass border-glow rounded-[1.5rem] p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <h3 className="font-display text-2xl font-bold text-white mb-2">Core Proficiency Metrics</h3>
+            <p className="text-sm leading-6 text-slate-400 mb-6">Quantitative rating across primary engineering domains based on deployed codebase volume and production maintenance.</p>
+            <div className="grid gap-6">
+              {SKILL_METERS.map((m) => (
+                <div key={m.name}>
+                  <div className="flex justify-between text-xs font-bold text-slate-200 mb-2">
+                    <span>{m.name}</span>
+                    <span style={{ color: m.color }}>{m.level}%</span>
+                  </div>
+                  <div className="skill-progress-bar">
+                    <div className="skill-progress-fill" style={{ width: inView ? `${m.level}%` : '0%' }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="mt-8 pt-6 border-t border-white/10 flex items-center justify-between text-xs text-slate-400 font-mono">
+            <span>READY FOR PRODUCTION</span>
+            <span className="text-[#00f5d4] flex items-center gap-1.5"><ShieldCheck size={14} /> VERIFIED AGILITY</span>
+          </div>
         </motion.div>
       </motion.div>
     </section>
@@ -729,7 +1000,6 @@ function ProjectCard({ project, index }) {
     >
       <div className="project-card glass border-glow rounded-[2rem] p-1">
         <article className="relative rounded-[1.85rem] bg-[#040817]/60 overflow-hidden">
-          {/* Header */}
           <div className="flex items-start justify-between px-5 pt-5 sm:px-7 sm:pt-7">
             <div className="flex items-center gap-4">
               <span className="project-number">{num}</span>
@@ -743,9 +1013,7 @@ function ProjectCard({ project, index }) {
             </span>
           </div>
 
-          {/* Body */}
           <div className={`grid gap-6 p-5 sm:p-7 lg:grid-cols-2 ${isEven ? 'lg:[direction:rtl]' : ''}`}>
-            {/* Image + Impact */}
             <div className={isEven ? 'lg:[direction:ltr]' : ''}>
               <div className="project-img-wrap border border-white/12 h-52 sm:h-60 lg:h-64">
                 <img src={project.image} alt={project.imageAlt} loading="lazy" />
@@ -755,7 +1023,6 @@ function ProjectCard({ project, index }) {
               </div>
               <p className="mt-4 text-sm leading-7 text-slate-300">{project.impact}</p>
 
-              {/* Metrics */}
               {project.metrics && (
                 <div className="mt-4 flex gap-4">
                   {Object.entries(project.metrics).map(([key, val]) => (
@@ -775,7 +1042,6 @@ function ProjectCard({ project, index }) {
               <TechnologyVisual variant={project.visual} />
             </div>
 
-            {/* Tech + Points */}
             <div className={isEven ? 'lg:[direction:ltr]' : ''}>
               <div className="flex flex-wrap gap-2">
                 {project.stack.map((s) => (
@@ -797,6 +1063,114 @@ function ProjectCard({ project, index }) {
         </article>
       </div>
     </motion.div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ARCHITECTURE & SYSTEM DESIGN PRINCIPLES (NEW CONTENT)
+   ═══════════════════════════════════════════════════════════════ */
+function ArchitectureSection() {
+  const [ref, inView] = useMotionInView();
+  return (
+    <section id="architecture" className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-5 md:px-8">
+      <SectionHeading
+        eyebrow="System Architecture"
+        title="Core engineering principles behind every build."
+        description="Software should be simple to reason about, secure by default, and resilient when underlying traffic spikes occur."
+      />
+      <motion.div ref={ref} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={stagger} className="grid gap-6 sm:grid-cols-2">
+        {ARCHITECTURE_PRINCIPLES.map((p, idx) => (
+          <motion.div key={p.title} variants={scaleIn} custom={idx} className="glass border-glow rounded-3xl p-6 sm:p-8 transition-all duration-300 hover:-translate-y-1">
+            <div className="flex items-center justify-between mb-6">
+              <div className="grid size-12 place-items-center rounded-2xl ring-1" style={{ background: `${p.accent}15`, color: p.accent, ringColor: `${p.accent}30` }}>
+                <p.icon size={22} />
+              </div>
+              <span className="font-mono text-2xl font-extrabold opacity-30">{p.num}</span>
+            </div>
+            <h3 className="font-display text-2xl font-bold text-white mb-3">{p.title}</h3>
+            <p className="text-sm leading-7 text-slate-300">{p.copy}</p>
+          </motion.div>
+        ))}
+      </motion.div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TESTIMONIALS SECTION (NEW CONTENT)
+   ═══════════════════════════════════════════════════════════════ */
+function TestimonialsSection() {
+  const [ref, inView] = useMotionInView();
+  return (
+    <section className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-5 md:px-8">
+      <SectionHeading
+        eyebrow="Client & Project Impact"
+        title="What stakeholders say about shipped software."
+        description="Delivering measurable business value across EdTech, government research, and manufacturing ERP."
+      />
+      <motion.div ref={ref} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={stagger} className="grid gap-6 md:grid-cols-3">
+        {TESTIMONIALS.map((t, idx) => (
+          <motion.div key={t.project} variants={scaleIn} custom={idx} className="glass border-glow rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1">
+            <div>
+              <MessageSquareQuote size={32} className="text-[#00f5d4] opacity-50 mb-4" />
+              <p className="text-sm leading-7 text-slate-300 italic">"{t.quote}"</p>
+            </div>
+            <div className="mt-6 pt-4 border-t border-white/10">
+              <p className="text-sm font-bold text-white">{t.name}</p>
+              <p className="text-xs font-semibold text-[#00f5d4]">{t.project}</p>
+              <p className="text-[11px] text-slate-400">{t.role}</p>
+            </div>
+          </motion.div>
+        ))}
+      </motion.div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FAQ SECTION (NEW CONTENT)
+   ═══════════════════════════════════════════════════════════════ */
+function FAQSection() {
+  const [ref, inView] = useMotionInView();
+  const [openIndex, setOpenIndex] = useState(0);
+
+  return (
+    <section className="relative z-10 mx-auto max-w-4xl px-4 py-24 sm:px-5 md:px-8">
+      <SectionHeading
+        eyebrow="Engineering FAQ"
+        title="Frequently asked technical questions."
+        description="Direct answers about my full-stack workflow, AI search implementations, and availability."
+      />
+      <motion.div ref={ref} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={stagger} className="grid gap-4">
+        {FAQS.map((faq, idx) => (
+          <motion.div key={faq.q} variants={scaleIn} custom={idx} className="glass border-glow rounded-2xl overflow-hidden">
+            <button
+              onClick={() => setOpenIndex(openIndex === idx ? -1 : idx)}
+              className="w-full flex items-center justify-between p-5 text-left font-display text-lg font-bold text-white transition-colors hover:text-[#00f5d4]"
+            >
+              <span className="flex items-center gap-3">
+                <HelpCircle size={18} className="text-[#00f5d4] shrink-0" />
+                {faq.q}
+              </span>
+              <ChevronRight size={18} className={`shrink-0 transition-transform duration-300 ${openIndex === idx ? 'rotate-90 text-[#00f5d4]' : 'text-slate-400'}`} />
+            </button>
+            <AnimatePresence>
+              {openIndex === idx && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="px-5 pb-5 pt-1 text-sm leading-7 text-slate-300 border-t border-white/10"
+                >
+                  {faq.a}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        ))}
+      </motion.div>
+    </section>
   );
 }
 
@@ -866,7 +1240,6 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [navScrolled, setNavScrolled] = useState(false);
 
-  // Lenis smooth scroll
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.2,
@@ -881,7 +1254,6 @@ export default function App() {
     return () => lenis.destroy();
   }, []);
 
-  // Navbar scroll effect
   useEffect(() => {
     let ticking = false;
     const onScroll = () => {
@@ -899,20 +1271,20 @@ export default function App() {
       <AnimatedBackground />
 
       <div className="relative z-10">
-        {/* ─── NAVBAR ─── */}
+        {/* NAVBAR */}
         <header className={`fixed left-0 right-0 top-0 z-50 border-b border-white/10 bg-[#040817]/70 backdrop-blur-2xl transition-all duration-500 ${navScrolled ? 'navbar-scrolled' : ''}`}>
           <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-5 sm:py-4 md:px-8">
             <a href="#top" className="group flex items-center gap-3" aria-label="Bablu Dangi">
               <span className="grid size-9 sm:size-10 place-items-center rounded-2xl bg-white text-[#040817] shadow-[0_0_25px_rgba(0,245,212,0.2)] transition-transform group-hover:-rotate-6"><Code2 size={18} strokeWidth={2.5} /></span>
               <span className="hidden sm:block font-display text-lg font-bold text-white">Bablu Dangi</span>
             </a>
-            <div className="hidden md:flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.06] p-1">
+            <div className="hidden lg:flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.06] p-1">
               {NAV_ITEMS.map((item) => (
                 <a key={item} href={`#${item.toLowerCase()}`} className="rounded-full px-4 py-2 text-sm font-semibold text-slate-300 transition-all hover:bg-white/12 hover:text-white">{item}</a>
               ))}
             </div>
-            <a href="mailto:bablu.dangi9788@gmail.com" className="hidden md:inline-flex rounded-full bg-[#00f5d4] px-5 py-2.5 text-sm font-black text-[#040817] shadow-[0_0_25px_rgba(0,245,212,0.2)] transition-all hover:-translate-y-0.5 hover:bg-white">Hire Me</a>
-            <button onClick={() => setMenuOpen(v => !v)} className="md:hidden rounded-xl border border-white/10 bg-white/10 px-3 py-2 text-sm font-bold text-white" aria-expanded={menuOpen}>
+            <a href="mailto:bablu.dangi9788@gmail.com" className="hidden lg:inline-flex rounded-full bg-[#00f5d4] px-5 py-2.5 text-sm font-black text-[#040817] shadow-[0_0_25px_rgba(0,245,212,0.2)] transition-all hover:-translate-y-0.5 hover:bg-white">Hire Me</a>
+            <button onClick={() => setMenuOpen(v => !v)} className="lg:hidden rounded-xl border border-white/10 bg-white/10 px-3 py-2 text-sm font-bold text-white" aria-expanded={menuOpen}>
               {menuOpen ? <X size={18} /> : 'Menu'}
             </button>
           </nav>
@@ -922,7 +1294,7 @@ export default function App() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="overflow-hidden md:hidden"
+                className="overflow-hidden lg:hidden"
               >
                 <div className="mx-4 mb-4 grid gap-1 rounded-2xl border border-white/10 bg-[#0a1128]/95 p-3 backdrop-blur-2xl">
                   {NAV_ITEMS.map((item) => (
@@ -935,10 +1307,10 @@ export default function App() {
           </AnimatePresence>
         </header>
 
-        {/* ─── HERO ─── */}
+        {/* HERO */}
         <HeroSection />
 
-        {/* ─── SKILL MARQUEE ─── */}
+        {/* SKILL MARQUEE */}
         <div className="relative z-10 border-y border-white/10 bg-white/[0.04] py-4 overflow-hidden">
           <div className="flex whitespace-nowrap">
             <div className="skill-marquee flex min-w-max gap-3 pr-3">
@@ -949,7 +1321,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* ─── ABOUT ─── */}
+        {/* ABOUT */}
         <section id="about" className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-5 md:px-8">
           <SectionHeading
             eyebrow="About"
@@ -961,7 +1333,6 @@ export default function App() {
             const [ref, inView] = useMotionInView();
             return (
               <motion.div ref={ref} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={stagger} className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-                {/* Main card */}
                 <motion.div variants={scaleIn} className="glass border-glow about-card-bg rounded-[2rem] p-6 md:p-9 min-h-[520px] flex flex-col relative overflow-hidden">
                   <div className="flex items-center gap-3">
                     <span className="grid size-10 place-items-center rounded-xl border border-[#00f5d4]/30 bg-[#00f5d4]/10 text-[#00f5d4]"><GitBranch size={18} /></span>
@@ -991,7 +1362,6 @@ export default function App() {
                   </div>
                 </motion.div>
 
-                {/* Side cards */}
                 <div className="grid gap-5">
                   {[
                     [ServerCog, 'Production Ownership', 'Solo-architected and deployed a live EdTech platform with payments, authentication, video CDN, and assessments — from idea to production in weeks.'],
@@ -1016,39 +1386,17 @@ export default function App() {
 
         <SectionDivider />
 
-        {/* ─── SKILLS ─── */}
-        <section id="skills" className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-5 md:px-8">
-          <SectionHeading
-            eyebrow="Skills"
-            title="Technical stack shaped by deployed work."
-            description="Every tool in this stack was chosen because it solved a real problem in a production system — not because it was trendy."
-          />
-          {(() => {
-            const [ref, inView] = useMotionInView();
-            return (
-              <motion.div ref={ref} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={stagger} className="grid gap-5 lg:grid-cols-3">
-                {SKILL_GROUPS.map((g, idx) => (
-                  <motion.div key={g.title} variants={scaleIn} custom={idx} className="glass border-glow rounded-[1.5rem] p-6 transition-all duration-300 hover:-translate-y-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="grid size-10 place-items-center rounded-xl ring-1" style={{ background: `${g.accent}15`, color: g.accent, ringColor: `${g.accent}30` }}><g.icon size={18} /></div>
-                      <h3 className="font-display text-xl font-bold text-white">{g.title}</h3>
-                    </div>
-                    <p className="mt-2 text-sm leading-6 text-slate-400">{g.description}</p>
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      {g.items.map((item) => (
-                        <span key={item} className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-sm font-semibold text-slate-200 transition-all duration-300 hover:border-[#00f5d4]/40 hover:bg-[#00f5d4]/10 hover:text-white">{item}</span>
-                      ))}
-                    </div>
-                  </motion.div>
-                ))}
-              </motion.div>
-            );
-          })()}
-        </section>
+        {/* SERVICES (NEW) */}
+        <ServicesSection />
 
         <SectionDivider />
 
-        {/* ─── PROJECTS ─── */}
+        {/* SKILL MATRIX */}
+        <SkillMatrixSection />
+
+        <SectionDivider />
+
+        {/* PROJECTS */}
         <section id="projects" className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-5 md:px-8">
           <SectionHeading
             eyebrow="Projects"
@@ -1056,7 +1404,6 @@ export default function App() {
             description="Each project focuses on architecture, delivery, security, data, and practical business value. These aren't demos — they're live systems people depend on."
           />
 
-          {/* Stats bar */}
           {(() => {
             const [ref, inView] = useMotionInView();
             return (
@@ -1079,7 +1426,17 @@ export default function App() {
 
         <SectionDivider />
 
-        {/* ─── EXPERIENCE ─── */}
+        {/* ARCHITECTURE PRINCIPLES (NEW) */}
+        <ArchitectureSection />
+
+        <SectionDivider />
+
+        {/* TESTIMONIALS (NEW) */}
+        <TestimonialsSection />
+
+        <SectionDivider />
+
+        {/* EXPERIENCE */}
         <section id="experience" className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-5 md:px-8">
           <SectionHeading
             eyebrow="Experience"
@@ -1091,7 +1448,6 @@ export default function App() {
             const [ref, inView] = useMotionInView();
             return (
               <motion.div ref={ref} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={stagger} className="grid gap-6 lg:grid-cols-[1fr_0.55fr]">
-                {/* Timeline */}
                 <div className="relative">
                   <div className="timeline-line hidden md:block" />
                   <div className="grid gap-5">
@@ -1123,7 +1479,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Education */}
                 <motion.div variants={fadeUp} custom={3} className="glass border-glow rounded-2xl p-6 h-fit">
                   <h3 className="font-display text-2xl font-bold text-white mb-6">Education</h3>
                   <div className="grid gap-4">
@@ -1145,7 +1500,12 @@ export default function App() {
 
         <SectionDivider />
 
-        {/* ─── CONTACT ─── */}
+        {/* FAQ (NEW) */}
+        <FAQSection />
+
+        <SectionDivider />
+
+        {/* CONTACT */}
         <section id="contact" className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-5 md:px-8">
           {(() => {
             const [ref, inView] = useMotionInView();
@@ -1184,7 +1544,7 @@ export default function App() {
           })()}
         </section>
 
-        {/* ─── FOOTER ─── */}
+        {/* FOOTER */}
         <PremiumFooter />
       </div>
     </div>
