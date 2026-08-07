@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
-import { motion, useScroll, useTransform, useSpring, useInView, AnimatePresence } from 'framer-motion';
+import { motion, useScroll, useTransform, useInView, AnimatePresence } from 'framer-motion';
 import Lenis from 'lenis';
 import {
   ArrowUpRight, ArrowRight, BrainCircuit, Code2, Database, GitBranch,
   Rocket, ScanSearch, ServerCog, Mail, Phone, Heart, Layers,
-  ChevronDown, Star, Play, Sparkles, Monitor, Cpu, Globe2,
-  Terminal, FileCode, Boxes, Cloud, Shield, Zap, Award,
-  Users, Clock, TrendingUp, CheckCircle2, X
+  ChevronDown, Star, Sparkles, Monitor, Cpu, Globe2,
+  Terminal, FileCode, Boxes, Cloud, Award,
+  Users, TrendingUp, CheckCircle2, X
 } from 'lucide-react';
+import Water from '@/components/ui/water';
 
 /* ═══ Inline brand icons (removed from lucide-react v1.24+) ═══ */
 function LinkedinIcon({ size = 16, className = '' }) {
@@ -241,11 +242,6 @@ const fadeUp = {
   }),
 };
 
-const fadeIn = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: 0.6, ease: 'easeOut' } },
-};
-
 const scaleIn = {
   hidden: { opacity: 0, scale: 0.92 },
   visible: (i = 0) => ({
@@ -268,41 +264,180 @@ function useMotionInView(options = {}) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   BACKGROUND COMPONENTS
+   INTERACTIVE CANVAS PARTICLES COMPONENT
+   ═══════════════════════════════════════════════════════════════ */
+function InteractiveCanvasParticles() {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animationFrameId;
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    const handleResize = () => {
+      if (!canvas) return;
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    };
+    window.addEventListener('resize', handleResize);
+
+    const mouse = { x: width / 2, y: height / 2, radius: 150 };
+    const handleMouseMove = (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+
+    // Create particles
+    const particleCount = Math.min(Math.floor((width * height) / 18000), 75);
+    const colors = ['#00f5d4', '#8b5cf6', '#ec4899', '#3b82f6', '#fbbf24'];
+
+    const particles = Array.from({ length: particleCount }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.8,
+      vy: (Math.random() - 0.5) * 0.8,
+      radius: Math.random() * 2 + 1.2,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: Math.random() * 0.6 + 0.3,
+    }));
+
+    const animate = () => {
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw particle connections
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = particles[i].color;
+            ctx.globalAlpha = (1 - dist / 130) * 0.25;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Update & draw particles
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        // Mouse interaction (gentle push)
+        const mdx = mouse.x - p.x;
+        const mdy = mouse.y - p.y;
+        const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+
+        if (mdist < mouse.radius) {
+          const angle = Math.atan2(mdy, mdx);
+          const force = (mouse.radius - mdist) / mouse.radius;
+          p.x -= Math.cos(angle) * force * 2;
+          p.y -= Math.sin(angle) * force * 2;
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.alpha;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = p.color;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      ctx.globalAlpha = 1;
+      animationFrameId = requestAnimationFrame(animate);
+    };
+
+    animate();
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('mousemove', handleMouseMove);
+      cancelAnimationFrame(animationFrameId);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="fixed inset-0 z-[-10] pointer-events-none" aria-hidden="true" />;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BACKGROUND SYSTEM
    ═══════════════════════════════════════════════════════════════ */
 function AnimatedBackground() {
   return (
     <>
+      {/* Water Shader WebGL ambience */}
+      <div className="fixed inset-0 z-[-25] pointer-events-none opacity-40 overflow-hidden" aria-hidden="true">
+        <Water
+          image="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=2200&q=85"
+          colorBack="#040817"
+          colorHighlight="#00f5d4"
+          highlights={0.75}
+          layering={0.8}
+          edges={0.5}
+          waves={0.5}
+          caustic={0.6}
+          size={1.3}
+          speed={0.4}
+          scale={1.8}
+          fit="cover"
+          style={{ width: '100%', height: '100%' }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#040817]/60 via-[#040817]/40 to-[#040817]/90" />
+      </div>
+
       {/* Mesh gradient */}
       <div className="mesh-bg" aria-hidden="true" />
 
-      {/* Floating orbs */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
+      {/* 3D Cyber Grid */}
+      <div className="cyber-grid-3d" aria-hidden="true" />
+
+      {/* Moving Laser Beam */}
+      <div className="laser-beam-horizontal" aria-hidden="true" />
+
+      {/* Interactive Particle Canvas */}
+      <InteractiveCanvasParticles />
+
+      {/* Vibrant glowing orbs */}
+      <div className="fixed inset-0 z-[-18] pointer-events-none overflow-hidden" aria-hidden="true">
         <div className="orb orb-1" />
         <div className="orb orb-2" />
         <div className="orb orb-3" />
         <div className="orb orb-4" />
+        <div className="orb orb-5" />
       </div>
 
-      {/* Circuit pattern */}
+      {/* Circuit overlay */}
       <div className="circuit-overlay" aria-hidden="true">
         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <pattern id="circuit-pattern" width="200" height="200" patternUnits="userSpaceOnUse">
-              <path d="M20 100 H80 M80 100 V60 H140 M140 60 V20" stroke="rgba(0,245,212,0.5)" strokeWidth="1" fill="none" />
-              <path d="M100 180 V140 H160 V100" stroke="rgba(139,92,246,0.4)" strokeWidth="1" fill="none" />
-              <circle cx="80" cy="100" r="3" fill="rgba(0,245,212,0.6)" />
-              <circle cx="140" cy="60" r="3" fill="rgba(0,245,212,0.6)" />
-              <circle cx="140" cy="20" r="2" fill="rgba(139,92,246,0.5)" />
-              <circle cx="160" cy="100" r="3" fill="rgba(139,92,246,0.5)" />
+            <pattern id="circuit-pattern" width="220" height="220" patternUnits="userSpaceOnUse">
+              <path d="M20 110 H90 M90 110 V60 H150 M150 60 V20" stroke="rgba(0,245,212,0.6)" strokeWidth="1.2" fill="none" />
+              <path d="M110 200 V150 H180 V110" stroke="rgba(139,92,246,0.5)" strokeWidth="1.2" fill="none" />
+              <circle cx="90" cy="110" r="3.5" fill="#00f5d4" />
+              <circle cx="150" cy="60" r="3.5" fill="#00f5d4" />
+              <circle cx="150" cy="20" r="2.5" fill="#8b5cf6" />
+              <circle cx="180" cy="110" r="3.5" fill="#8b5cf6" />
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#circuit-pattern)" />
         </svg>
       </div>
-
-      {/* Noise texture */}
-      <div className="noise-overlay" aria-hidden="true" />
     </>
   );
 }
@@ -326,7 +461,7 @@ function SectionHeading({ eyebrow, title, description }) {
     >
       <motion.p variants={fadeUp} className="mb-3 text-xs font-bold uppercase tracking-[0.35em] text-[#00f5d4]">{eyebrow}</motion.p>
       <motion.h2 variants={fadeUp} custom={1} className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl lg:text-[3.25rem]">{title}</motion.h2>
-      {description && <motion.p variants={fadeUp} custom={2} className="mt-5 text-base leading-8 text-slate-400 md:text-lg">{description}</motion.p>}
+      {description && <motion.p variants={fadeUp} custom={2} className="mt-5 text-base leading-8 text-slate-300 md:text-lg">{description}</motion.p>}
     </motion.div>
   );
 }
@@ -339,12 +474,12 @@ function TechnologyVisual({ variant }) {
     return (
       <svg viewBox="0 0 480 240" className="tech-visual" role="img" aria-label="EdTech dashboard">
         <rect width="480" height="240" rx="18" fill="#081b2b" />
-        <rect x="18" y="18" width="444" height="204" rx="14" fill="#0e2a3b" stroke="#286377" strokeOpacity=".4" />
-        <rect x="38" y="40" width="105" height="14" rx="7" fill="#00f5d4" opacity=".8" />
+        <rect x="18" y="18" width="444" height="204" rx="14" fill="#0e2a3b" stroke="#286377" strokeOpacity=".5" />
+        <rect x="38" y="40" width="105" height="14" rx="7" fill="#00f5d4" opacity=".9" />
         <rect x="38" y="70" width="178" height="100" rx="10" fill="#102f45" />
-        <circle cx="126" cy="120" r="23" fill="#07111f" stroke="#fff" strokeOpacity=".7" />
+        <circle cx="126" cy="120" r="23" fill="#07111f" stroke="#fff" strokeOpacity=".8" />
         <path d="M121 110 L121 130 L138 120 Z" fill="white" />
-        <rect x="236" y="70" width="185" height="12" rx="6" fill="#dbeafe" opacity=".7" />
+        <rect x="236" y="70" width="185" height="12" rx="6" fill="#dbeafe" opacity=".8" />
         <rect x="236" y="95" width="144" height="9" rx="4" fill="#8aa8b9" />
         <rect x="236" y="120" width="162" height="9" rx="4" fill="#8aa8b9" />
         <rect x="236" y="151" width="137" height="22" rx="11" fill="#8b5cf6" />
@@ -357,12 +492,12 @@ function TechnologyVisual({ variant }) {
     return (
       <svg viewBox="0 0 480 240" className="tech-visual" role="img" aria-label="AI search system">
         <rect width="480" height="240" rx="18" fill="#090f27" />
-        <path d="M115 71 C170 30 206 66 240 120 S328 208 390 164" fill="none" stroke="#244b78" strokeWidth="2" />
-        <path d="M90 172 C159 200 199 119 240 120 S340 49 409 94" fill="none" stroke="#7447c4" strokeWidth="2" />
+        <path d="M115 71 C170 30 206 66 240 120 S328 208 390 164" fill="none" stroke="#244b78" strokeWidth="2.5" />
+        <path d="M90 172 C159 200 199 119 240 120 S340 49 409 94" fill="none" stroke="#7447c4" strokeWidth="2.5" />
         {[[94,172,'#00f5d4'],[115,71,'#8b5cf6'],[240,120,'#fbbf24'],[390,164,'#00f5d4'],[409,94,'#8b5cf6']].map(([cx,cy,fill]) => (
-          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="14" fill={fill} opacity=".9" />
+          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="14" fill={fill} opacity=".95" />
         ))}
-        <circle cx="240" cy="120" r="38" fill="#0c1838" stroke="#00f5d4" strokeWidth="2" />
+        <circle cx="240" cy="120" r="38" fill="#0c1838" stroke="#00f5d4" strokeWidth="2.5" />
         <path d="M218 114 H262 M218 128 H252" stroke="#d9ffff" strokeWidth="3.5" strokeLinecap="round" />
         <text x="240" y="176" fill="#a6bac9" textAnchor="middle" fontSize="11" fontFamily="monospace">AGENTIC RAG QUERY</text>
       </svg>
@@ -372,7 +507,7 @@ function TechnologyVisual({ variant }) {
     return (
       <svg viewBox="0 0 480 240" className="tech-visual" role="img" aria-label="ERP dashboard">
         <rect width="480" height="240" rx="18" fill="#11192a" />
-        <rect x="26" y="25" width="428" height="190" rx="14" fill="#15243a" stroke="#35516d" strokeOpacity=".4" />
+        <rect x="26" y="25" width="428" height="190" rx="14" fill="#15243a" stroke="#35516d" strokeOpacity=".5" />
         <rect x="46" y="48" width="95" height="130" rx="10" fill="#0d1729" />
         {['Inventory','Production','Reports'].map((t,i) => <text key={t} x="60" y={76+i*33} fill={i===1?'#00f5d4':'#90a7bd'} fontSize="11" fontFamily="monospace">{t}</text>)}
         <rect x="164" y="48" width="258" height="38" rx="8" fill="#1b334f" />
@@ -381,7 +516,7 @@ function TechnologyVisual({ variant }) {
         <rect x="310" y="145" width="18" height="19" rx="2" fill="#8b5cf6" />
         <rect x="338" y="125" width="18" height="39" rx="2" fill="#00f5d4" />
         <rect x="366" y="136" width="18" height="28" rx="2" fill="#fbbf24" />
-        <rect x="394" y="114" width="18" height="50" rx="2" fill="#f472b6" />
+        <rect x="394" y="114" width="18" height="50" rx="2" fill="#ec4899" />
         <circle cx="436" cy="54" r="7" fill="#00f5d4" className="status-pulse" />
       </svg>
     );
@@ -390,15 +525,15 @@ function TechnologyVisual({ variant }) {
     return (
       <svg viewBox="0 0 480 240" className="tech-visual" role="img" aria-label="Real estate dashboard">
         <rect width="480" height="240" rx="18" fill="#0A1128" />
-        <rect x="20" y="20" width="440" height="200" rx="14" fill="#0F1B35" stroke="#C5A880" strokeOpacity=".2" />
-        <rect x="38" y="36" width="120" height="16" rx="8" fill="#C5A880" opacity=".75" />
-        <rect x="38" y="68" width="130" height="80" rx="10" fill="#162044" stroke="#C5A880" strokeOpacity=".15" />
+        <rect x="20" y="20" width="440" height="200" rx="14" fill="#0F1B35" stroke="#C5A880" strokeOpacity=".3" />
+        <rect x="38" y="36" width="120" height="16" rx="8" fill="#C5A880" opacity=".85" />
+        <rect x="38" y="68" width="130" height="80" rx="10" fill="#162044" stroke="#C5A880" strokeOpacity=".25" />
         <rect x="46" y="76" width="114" height="40" rx="6" fill="#1A2A50" />
-        <rect x="46" y="124" width="70" height="8" rx="4" fill="#C5A880" opacity=".5" />
-        <rect x="178" y="68" width="130" height="80" rx="10" fill="#162044" stroke="#C5A880" strokeOpacity=".15" />
+        <rect x="46" y="124" width="70" height="8" rx="4" fill="#C5A880" opacity=".6" />
+        <rect x="178" y="68" width="130" height="80" rx="10" fill="#162044" stroke="#C5A880" strokeOpacity=".25" />
         <rect x="186" y="76" width="114" height="40" rx="6" fill="#1A2A50" />
-        <rect x="186" y="124" width="70" height="8" rx="4" fill="#C5A880" opacity=".5" />
-        <rect x="318" y="68" width="130" height="80" rx="10" fill="#162044" stroke="#C5A880" strokeOpacity=".15" />
+        <rect x="186" y="124" width="70" height="8" rx="4" fill="#C5A880" opacity=".6" />
+        <rect x="318" y="68" width="130" height="80" rx="10" fill="#162044" stroke="#C5A880" strokeOpacity=".25" />
         <text x="383" y="100" fill="#C5A880" textAnchor="middle" fontSize="22" fontFamily="monospace" fontWeight="bold">₹</text>
         <rect x="38" y="164" width="410" height="36" rx="10" fill="#162044" />
         <text x="240" y="185" fill="#7A8AAA" textAnchor="middle" fontSize="10" fontFamily="monospace">BUY • SELL • RENT</text>
@@ -409,17 +544,17 @@ function TechnologyVisual({ variant }) {
     return (
       <svg viewBox="0 0 480 240" className="tech-visual" role="img" aria-label="Travel platform">
         <rect width="480" height="240" rx="18" fill="#1A0E0A" />
-        <rect x="18" y="18" width="444" height="204" rx="14" fill="#231510" stroke="#E85D3D" strokeOpacity=".15" />
+        <rect x="18" y="18" width="444" height="204" rx="14" fill="#231510" stroke="#E85D3D" strokeOpacity=".25" />
         <rect x="34" y="34" width="220" height="120" rx="12" fill="#2D1A14" />
         <text x="144" y="85" fill="#E85D3D" textAnchor="middle" fontSize="14" fontFamily="monospace" fontWeight="bold">01/07</text>
         <text x="144" y="105" fill="#FFE0D5" textAnchor="middle" fontSize="10" fontFamily="monospace">DESTINATION</text>
-        <rect x="60" y="132" width="80" height="12" rx="6" fill="#E85D3D" opacity=".65" />
-        <rect x="268" y="34" width="56" height="56" rx="8" fill="#2D1A14" stroke="#E85D3D" strokeOpacity=".25" />
-        <rect x="332" y="34" width="56" height="56" rx="8" fill="#2D1A14" stroke="#F2B84B" strokeOpacity=".25" />
-        <rect x="396" y="34" width="56" height="56" rx="8" fill="#2D1A14" stroke="#E85D3D" strokeOpacity=".25" />
-        <rect x="268" y="100" width="184" height="54" rx="8" fill="#2D1A14" stroke="#E85D3D" strokeOpacity=".1" />
+        <rect x="60" y="132" width="80" height="12" rx="6" fill="#E85D3D" opacity=".75" />
+        <rect x="268" y="34" width="56" height="56" rx="8" fill="#2D1A14" stroke="#E85D3D" strokeOpacity=".35" />
+        <rect x="332" y="34" width="56" height="56" rx="8" fill="#2D1A14" stroke="#F2B84B" strokeOpacity=".35" />
+        <rect x="396" y="34" width="56" height="56" rx="8" fill="#2D1A14" stroke="#E85D3D" strokeOpacity=".35" />
+        <rect x="268" y="100" width="184" height="54" rx="8" fill="#2D1A14" stroke="#E85D3D" strokeOpacity=".2" />
         <rect x="34" y="170" width="418" height="36" rx="10" fill="#2D1A14" />
-        <circle cx="56" cy="188" r="8" fill="#25D366" opacity=".5" />
+        <circle cx="56" cy="188" r="8" fill="#25D366" opacity=".7" />
         <text x="240" y="220" fill="#7A6A5A" textAnchor="middle" fontSize="9" fontFamily="monospace">IATA ACCREDITED</text>
       </svg>
     );
@@ -428,17 +563,17 @@ function TechnologyVisual({ variant }) {
     return (
       <svg viewBox="0 0 480 240" className="tech-visual" role="img" aria-label="E-commerce storefront">
         <rect width="480" height="240" rx="18" fill="#0C0C0C" />
-        <rect x="18" y="18" width="444" height="204" rx="14" fill="#141414" stroke="#3A3A3A" strokeOpacity=".4" />
-        <rect x="34" y="32" width="100" height="14" rx="7" fill="#E8E0D4" opacity=".75" />
+        <rect x="18" y="18" width="444" height="204" rx="14" fill="#141414" stroke="#3A3A3A" strokeOpacity=".5" />
+        <rect x="34" y="32" width="100" height="14" rx="7" fill="#E8E0D4" opacity=".85" />
         {[34,144,254].map((x) => (
           <g key={x}>
-            <rect x={x} y="58" width="100" height="100" rx="10" fill="#1E1E1E" stroke="#3A3A3A" strokeOpacity=".25" />
+            <rect x={x} y="58" width="100" height="100" rx="10" fill="#1E1E1E" stroke="#3A3A3A" strokeOpacity=".35" />
             <rect x={x+8} y="66" width="84" height="56" rx="6" fill="#252525" />
-            <rect x={x+8} y="130" width="60" height="8" rx="4" fill="#E8E0D4" opacity=".5" />
+            <rect x={x+8} y="130" width="60" height="8" rx="4" fill="#E8E0D4" opacity=".6" />
             <rect x={x+8} y="142" width="40" height="6" rx="3" fill="#8A8A8A" />
           </g>
         ))}
-        <rect x="364" y="58" width="90" height="100" rx="10" fill="#1E1E1E" stroke="#E8E0D4" strokeOpacity=".12" />
+        <rect x="364" y="58" width="90" height="100" rx="10" fill="#1E1E1E" stroke="#E8E0D4" strokeOpacity=".2" />
         <text x="409" y="85" fill="#E8E0D4" textAnchor="middle" fontSize="16" fontFamily="monospace">🛒</text>
         <rect x="34" y="172" width="418" height="34" rx="10" fill="#1E1E1E" />
         <text x="240" y="192" fill="#8A8A8A" textAnchor="middle" fontSize="9" fontFamily="monospace">#AUREALIVING</text>
@@ -458,13 +593,13 @@ function HeroSection() {
 
   return (
     <section id="top" className="relative flex min-h-screen items-center overflow-hidden pt-20">
-      {/* Video background */}
+      {/* Hero Video */}
       <div className="absolute inset-0 z-0">
-        <video autoPlay loop playsInline muted preload="auto" className="absolute inset-0 w-full h-full object-cover opacity-30">
+        <video autoPlay loop playsInline muted preload="auto" className="absolute inset-0 w-full h-full object-cover opacity-35">
           <source src="/hero_video.mp4" type="video/mp4" />
         </video>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#030712]/95 via-[#030712]/70 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#030712]/60 via-transparent to-[#030712]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#040817]/95 via-[#040817]/65 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#040817]/50 via-transparent to-[#040817]" />
       </div>
 
       <motion.div style={{ y, opacity }} className="relative z-10 mx-auto w-full max-w-7xl px-5 py-20 sm:px-6 md:px-8">
@@ -472,7 +607,7 @@ function HeroSection() {
           {/* Left */}
           <div className="flex-1 flex flex-col items-start space-y-6">
             <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.7 }}>
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#00f5d4]/25 bg-[#00f5d4]/8 px-4 py-2 backdrop-blur-md">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#00f5d4]/40 bg-[#00f5d4]/12 px-4 py-2 backdrop-blur-md shadow-[0_0_20px_rgba(0,245,212,0.2)]">
                 <Sparkles className="w-3.5 h-3.5 text-[#00f5d4]" />
                 <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#00f5d4]">Full Stack Engineer • 2+ Years</span>
                 <Star className="w-3 h-3 text-[#fbbf24] fill-[#fbbf24]" />
@@ -494,7 +629,7 @@ function HeroSection() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.7 }}
-              className="max-w-lg text-sm sm:text-base md:text-lg leading-relaxed text-slate-400"
+              className="max-w-lg text-sm sm:text-base md:text-lg leading-relaxed text-slate-300"
             >
               Building full-stack platforms across EdTech, government research, fintech, and manufacturing — with architecture-first thinking, AI-powered search, and production-grade DevOps.
             </motion.p>
@@ -505,10 +640,10 @@ function HeroSection() {
               transition={{ delay: 0.65, duration: 0.7 }}
               className="flex flex-wrap items-center gap-3 sm:gap-4"
             >
-              <a href="#projects" className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 sm:px-7 sm:py-3.5 text-sm font-bold text-[#030712] transition-all duration-300 hover:scale-[1.04] hover:bg-[#00f5d4] hover:shadow-[0_0_40px_rgba(0,245,212,0.22)] active:scale-[0.97]">
+              <a href="#projects" className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 sm:px-7 sm:py-3.5 text-sm font-bold text-[#040817] transition-all duration-300 hover:scale-[1.04] hover:bg-[#00f5d4] hover:shadow-[0_0_40px_rgba(0,245,212,0.35)] active:scale-[0.97]">
                 View Projects <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </a>
-              <a href="mailto:bablu.dangi9788@gmail.com" className="group inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/8 px-5 py-3 sm:px-7 sm:py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/15 hover:border-white/20">
+              <a href="mailto:bablu.dangi9788@gmail.com" className="group inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-3 sm:px-7 sm:py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/20 hover:border-white/30">
                 <Mail className="w-4 h-4" /> Get In Touch
               </a>
             </motion.div>
@@ -523,7 +658,7 @@ function HeroSection() {
               {[['6+', 'Projects'], ['1K+', 'Users'], ['2+', 'Years']].map(([num, label]) => (
                 <div key={label}>
                   <p className="text-xl sm:text-2xl font-bold text-white">{num}</p>
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">{label}</p>
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">{label}</p>
                 </div>
               ))}
             </motion.div>
@@ -536,8 +671,8 @@ function HeroSection() {
             transition={{ delay: 0.7, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className="w-full lg:max-w-[420px]"
           >
-            <div className="glass-premium rounded-3xl p-6 sm:p-8">
-              <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Core Stack</h3>
+            <div className="glass-premium rounded-3xl p-6 sm:p-8 border-glow">
+              <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-[#00f5d4]">Core Tech Stack</h3>
               <div className="grid grid-cols-2 gap-3">
                 {[
                   { name: 'React.js', icon: Monitor, color: '#61DAFB' },
@@ -549,9 +684,9 @@ function HeroSection() {
                   { name: 'AWS / Firebase', icon: Cloud, color: '#FF9900' },
                   { name: 'DevOps', icon: Globe2, color: '#00f5d4' },
                 ].map((tech) => (
-                  <div key={tech.name} className="group flex items-center gap-2.5 rounded-xl border border-white/6 bg-white/[0.03] px-3 py-2.5 transition-all duration-300 hover:bg-white/[0.06] hover:border-white/12">
+                  <div key={tech.name} className="group flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2.5 transition-all duration-300 hover:bg-white/[0.1] hover:border-[#00f5d4]/40">
                     <tech.icon className="w-4 h-4 shrink-0 transition-colors" style={{ color: tech.color }} />
-                    <span className="text-xs font-semibold text-slate-300 group-hover:text-white transition-colors">{tech.name}</span>
+                    <span className="text-xs font-semibold text-slate-200 group-hover:text-white transition-colors">{tech.name}</span>
                   </div>
                 ))}
               </div>
@@ -567,9 +702,9 @@ function HeroSection() {
         transition={{ delay: 1.2, duration: 0.8 }}
         className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 hidden sm:flex flex-col items-center gap-1"
       >
-        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Scroll</span>
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">Scroll</span>
         <motion.div animate={{ y: [0, 6, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}>
-          <ChevronDown className="w-4 h-4 text-white/30" />
+          <ChevronDown className="w-4 h-4 text-white/40" />
         </motion.div>
       </motion.div>
     </section>
@@ -593,13 +728,13 @@ function ProjectCard({ project, index }) {
       custom={0}
     >
       <div className="project-card glass border-glow rounded-[2rem] p-1">
-        <article className="relative rounded-[1.85rem] bg-[#030712]/40 overflow-hidden">
+        <article className="relative rounded-[1.85rem] bg-[#040817]/60 overflow-hidden">
           {/* Header */}
           <div className="flex items-start justify-between px-5 pt-5 sm:px-7 sm:pt-7">
             <div className="flex items-center gap-4">
               <span className="project-number">{num}</span>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-slate-500">{project.label}</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-slate-400">{project.label}</p>
                 <h3 className="mt-1 font-display text-2xl font-extrabold text-white sm:text-3xl md:text-4xl">{project.name}</h3>
               </div>
             </div>
@@ -612,28 +747,28 @@ function ProjectCard({ project, index }) {
           <div className={`grid gap-6 p-5 sm:p-7 lg:grid-cols-2 ${isEven ? 'lg:[direction:rtl]' : ''}`}>
             {/* Image + Impact */}
             <div className={isEven ? 'lg:[direction:ltr]' : ''}>
-              <div className="project-img-wrap border border-white/8 h-52 sm:h-60 lg:h-64">
+              <div className="project-img-wrap border border-white/12 h-52 sm:h-60 lg:h-64">
                 <img src={project.image} alt={project.imageAlt} loading="lazy" />
-                <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-[#030712]/80 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur">
+                <span className="absolute bottom-3 left-3 rounded-full border border-white/20 bg-[#040817]/85 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur">
                   {project.badge === 'Production' ? 'Production' : 'Client delivery'}
                 </span>
               </div>
-              <p className="mt-4 text-sm leading-7 text-slate-400">{project.impact}</p>
+              <p className="mt-4 text-sm leading-7 text-slate-300">{project.impact}</p>
 
               {/* Metrics */}
               {project.metrics && (
                 <div className="mt-4 flex gap-4">
                   {Object.entries(project.metrics).map(([key, val]) => (
-                    <div key={key} className="rounded-lg border border-white/6 bg-white/[0.03] px-3 py-2 text-center">
+                    <div key={key} className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-center">
                       <p className="text-sm font-bold text-white">{val}</p>
-                      <p className="text-[10px] uppercase tracking-wider text-slate-500">{key}</p>
+                      <p className="text-[10px] uppercase tracking-wider text-slate-400">{key}</p>
                     </div>
                   ))}
                 </div>
               )}
 
               <div className="mt-5">
-                <a href={project.href} target="_blank" rel="noreferrer" className="inline-flex items-center rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#030712] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#00f5d4] hover:shadow-[0_0_30px_rgba(0,245,212,0.15)]">
+                <a href={project.href} target="_blank" rel="noreferrer" className="inline-flex items-center rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#040817] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#00f5d4] hover:shadow-[0_0_30px_rgba(0,245,212,0.3)]">
                   Visit Live <ArrowUpRight className="ml-1.5" size={15} />
                 </a>
               </div>
@@ -649,10 +784,10 @@ function ProjectCard({ project, index }) {
               </div>
               <div className="mt-6 grid gap-4">
                 {project.points.map((point, i) => (
-                  <div key={i} className="eng-point rounded-xl bg-white/[0.02] p-4">
+                  <div key={i} className="eng-point rounded-xl bg-white/[0.03] p-4">
                     <div className="flex items-start gap-3">
-                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#00f5d4]/8 font-mono text-[10px] font-bold text-[#00f5d4]">{String(i+1).padStart(2,'0')}</span>
-                      <p className="text-sm leading-7 text-slate-400">{point}</p>
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#00f5d4]/15 font-mono text-[10px] font-bold text-[#00f5d4]">{String(i+1).padStart(2,'0')}</span>
+                      <p className="text-sm leading-7 text-slate-300">{point}</p>
                     </div>
                   </div>
                 ))}
@@ -681,15 +816,15 @@ function PremiumFooter() {
   ];
 
   return (
-    <footer className="relative border-t border-white/6 footer-bg">
+    <footer className="relative border-t border-white/10 footer-bg">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 md:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
             <a href="#top" className="group flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-2xl bg-white text-[#030712] shadow-[0_0_30px_rgba(0,245,212,0.12)] transition-transform group-hover:-rotate-6"><Code2 size={18} strokeWidth={2.5} /></span>
+              <span className="grid size-10 place-items-center rounded-2xl bg-white text-[#040817] shadow-[0_0_30px_rgba(0,245,212,0.2)] transition-transform group-hover:-rotate-6"><Code2 size={18} strokeWidth={2.5} /></span>
               <span className="font-display text-lg font-bold text-white">Bablu Dangi</span>
             </a>
-            <p className="mt-4 max-w-xs text-sm leading-7 text-slate-500">Full-stack engineer building production-grade platforms with MERN, Spring Boot, Agentic AI, and modern DevOps.</p>
+            <p className="mt-4 max-w-xs text-sm leading-7 text-slate-400">Full-stack engineer building production-grade platforms with MERN, Spring Boot, Agentic AI, and modern DevOps.</p>
             <div className="mt-6 flex gap-3">
               {[
                 { href: 'mailto:bablu.dangi9788@gmail.com', icon: Mail, label: 'Email' },
@@ -697,7 +832,7 @@ function PremiumFooter() {
                 { href: 'https://www.linkedin.com/', icon: LinkedinIcon, label: 'LinkedIn', ext: true },
                 { href: 'https://github.com/', icon: GithubIcon, label: 'GitHub', ext: true },
               ].map((s) => (
-                <a key={s.label} href={s.href} target={s.ext ? '_blank' : undefined} rel={s.ext ? 'noreferrer' : undefined} className="grid size-10 place-items-center rounded-xl border border-white/8 bg-white/[0.03] text-slate-500 transition-all duration-300 hover:border-[#00f5d4]/30 hover:bg-[#00f5d4]/8 hover:text-[#00f5d4]" aria-label={s.label}>
+                <a key={s.label} href={s.href} target={s.ext ? '_blank' : undefined} rel={s.ext ? 'noreferrer' : undefined} className="grid size-10 place-items-center rounded-xl border border-white/12 bg-white/[0.05] text-slate-400 transition-all duration-300 hover:border-[#00f5d4]/40 hover:bg-[#00f5d4]/12 hover:text-[#00f5d4]" aria-label={s.label}>
                   <s.icon size={15} />
                 </a>
               ))}
@@ -714,10 +849,10 @@ function PremiumFooter() {
             </div>
           ))}
         </div>
-        <div className="mt-14 h-px bg-gradient-to-r from-transparent via-white/8 to-transparent" />
+        <div className="mt-14 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
         <div className="mt-6 flex flex-col items-center justify-between gap-3 sm:flex-row">
-          <p className="text-xs text-slate-600">© {new Date().getFullYear()} Bablu Dangi. All rights reserved.</p>
-          <p className="flex items-center gap-1.5 text-xs text-slate-600">Built with <Heart size={11} className="text-rose-400" /> using React, Framer Motion, Tailwind & Vite</p>
+          <p className="text-xs text-slate-500">© {new Date().getFullYear()} Bablu Dangi. All rights reserved.</p>
+          <p className="flex items-center gap-1.5 text-xs text-slate-500">Built with <Heart size={11} className="text-rose-400" /> using React, WebGL Shaders, Framer Motion & Tailwind</p>
         </div>
       </div>
     </footer>
@@ -760,24 +895,24 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative isolate min-h-screen bg-[#030712] text-slate-100">
+    <div className="relative isolate min-h-screen bg-[#040817] text-slate-100">
       <AnimatedBackground />
 
       <div className="relative z-10">
         {/* ─── NAVBAR ─── */}
-        <header className={`fixed left-0 right-0 top-0 z-50 border-b border-white/6 bg-[#030712]/60 backdrop-blur-2xl transition-all duration-500 ${navScrolled ? 'navbar-scrolled' : ''}`}>
+        <header className={`fixed left-0 right-0 top-0 z-50 border-b border-white/10 bg-[#040817]/70 backdrop-blur-2xl transition-all duration-500 ${navScrolled ? 'navbar-scrolled' : ''}`}>
           <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-5 sm:py-4 md:px-8">
             <a href="#top" className="group flex items-center gap-3" aria-label="Bablu Dangi">
-              <span className="grid size-9 sm:size-10 place-items-center rounded-2xl bg-white text-[#030712] shadow-[0_0_25px_rgba(0,245,212,0.12)] transition-transform group-hover:-rotate-6"><Code2 size={18} strokeWidth={2.5} /></span>
+              <span className="grid size-9 sm:size-10 place-items-center rounded-2xl bg-white text-[#040817] shadow-[0_0_25px_rgba(0,245,212,0.2)] transition-transform group-hover:-rotate-6"><Code2 size={18} strokeWidth={2.5} /></span>
               <span className="hidden sm:block font-display text-lg font-bold text-white">Bablu Dangi</span>
             </a>
-            <div className="hidden md:flex items-center gap-1 rounded-full border border-white/8 bg-white/[0.04] p-1">
+            <div className="hidden md:flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.06] p-1">
               {NAV_ITEMS.map((item) => (
-                <a key={item} href={`#${item.toLowerCase()}`} className="rounded-full px-4 py-2 text-sm font-semibold text-slate-400 transition-all hover:bg-white/8 hover:text-white">{item}</a>
+                <a key={item} href={`#${item.toLowerCase()}`} className="rounded-full px-4 py-2 text-sm font-semibold text-slate-300 transition-all hover:bg-white/12 hover:text-white">{item}</a>
               ))}
             </div>
-            <a href="mailto:bablu.dangi9788@gmail.com" className="hidden md:inline-flex rounded-full bg-[#00f5d4] px-5 py-2.5 text-sm font-black text-[#030712] shadow-[0_0_25px_rgba(0,245,212,0.12)] transition-all hover:-translate-y-0.5 hover:bg-white">Hire Me</a>
-            <button onClick={() => setMenuOpen(v => !v)} className="md:hidden rounded-xl border border-white/10 bg-white/8 px-3 py-2 text-sm font-bold text-white" aria-expanded={menuOpen}>
+            <a href="mailto:bablu.dangi9788@gmail.com" className="hidden md:inline-flex rounded-full bg-[#00f5d4] px-5 py-2.5 text-sm font-black text-[#040817] shadow-[0_0_25px_rgba(0,245,212,0.2)] transition-all hover:-translate-y-0.5 hover:bg-white">Hire Me</a>
+            <button onClick={() => setMenuOpen(v => !v)} className="md:hidden rounded-xl border border-white/10 bg-white/10 px-3 py-2 text-sm font-bold text-white" aria-expanded={menuOpen}>
               {menuOpen ? <X size={18} /> : 'Menu'}
             </button>
           </nav>
@@ -789,11 +924,11 @@ export default function App() {
                 exit={{ opacity: 0, height: 0 }}
                 className="overflow-hidden md:hidden"
               >
-                <div className="mx-4 mb-4 grid gap-1 rounded-2xl border border-white/8 bg-[#0a0f1e]/95 p-3 backdrop-blur-2xl">
+                <div className="mx-4 mb-4 grid gap-1 rounded-2xl border border-white/10 bg-[#0a1128]/95 p-3 backdrop-blur-2xl">
                   {NAV_ITEMS.map((item) => (
-                    <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setMenuOpen(false)} className="rounded-xl px-4 py-3 font-semibold text-slate-300 hover:bg-white/8">{item}</a>
+                    <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setMenuOpen(false)} className="rounded-xl px-4 py-3 font-semibold text-slate-200 hover:bg-white/10">{item}</a>
                   ))}
-                  <a href="mailto:bablu.dangi9788@gmail.com" className="mt-1 rounded-xl bg-[#00f5d4] px-4 py-3 text-center font-bold text-[#030712]">Hire Me</a>
+                  <a href="mailto:bablu.dangi9788@gmail.com" className="mt-1 rounded-xl bg-[#00f5d4] px-4 py-3 text-center font-bold text-[#040817]">Hire Me</a>
                 </div>
               </motion.div>
             )}
@@ -804,11 +939,11 @@ export default function App() {
         <HeroSection />
 
         {/* ─── SKILL MARQUEE ─── */}
-        <div className="relative z-10 border-y border-white/6 bg-white/[0.02] py-4 overflow-hidden">
+        <div className="relative z-10 border-y border-white/10 bg-white/[0.04] py-4 overflow-hidden">
           <div className="flex whitespace-nowrap">
             <div className="skill-marquee flex min-w-max gap-3 pr-3">
               {[...SKILLS_MARQUEE, ...SKILLS_MARQUEE].map((s, i) => (
-                <span key={`${s}-${i}`} className="rounded-full border border-white/8 bg-white/[0.03] px-4 py-2 text-sm font-semibold text-slate-400">{s}</span>
+                <span key={`${s}-${i}`} className="rounded-full border border-white/10 bg-white/[0.05] px-4 py-2 text-sm font-semibold text-slate-300">{s}</span>
               ))}
             </div>
           </div>
@@ -829,11 +964,11 @@ export default function App() {
                 {/* Main card */}
                 <motion.div variants={scaleIn} className="glass border-glow about-card-bg rounded-[2rem] p-6 md:p-9 min-h-[520px] flex flex-col relative overflow-hidden">
                   <div className="flex items-center gap-3">
-                    <span className="grid size-10 place-items-center rounded-xl border border-[#00f5d4]/25 bg-[#00f5d4]/8 text-[#00f5d4]"><GitBranch size={18} /></span>
+                    <span className="grid size-10 place-items-center rounded-xl border border-[#00f5d4]/30 bg-[#00f5d4]/10 text-[#00f5d4]"><GitBranch size={18} /></span>
                     <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#00f5d4]">Engineering Workflow</p>
                   </div>
                   <h3 className="mt-7 max-w-xl font-display text-3xl md:text-4xl font-bold leading-tight text-white">From first signal to a system people can depend on.</h3>
-                  <p className="mt-5 max-w-lg leading-7 text-slate-400">I work across the full product surface: clarify the problem, model the data, build the interface, then take ownership of deployment, monitoring, and the real-world details that emerge after launch.</p>
+                  <p className="mt-5 max-w-lg leading-7 text-slate-300">I work across the full product surface: clarify the problem, model the data, build the interface, then take ownership of deployment, monitoring, and the real-world details that emerge after launch.</p>
 
                   <div className="mt-8 grid gap-3 sm:grid-cols-3">
                     {[
@@ -841,17 +976,17 @@ export default function App() {
                       [Code2, '02', 'Build', 'Interfaces, APIs, integrations, tests, accessibility'],
                       [Rocket, '03', 'Operate', 'Deploy, monitor, iterate, scale, document'],
                     ].map(([Icon, num, title, desc]) => (
-                      <div key={num} className="rounded-xl border border-white/8 bg-[#030712]/50 p-4 backdrop-blur transition-all duration-300 hover:border-[#00f5d4]/20 hover:bg-[#00f5d4]/[0.03]">
+                      <div key={num} className="rounded-xl border border-white/10 bg-[#040817]/60 p-4 backdrop-blur transition-all duration-300 hover:border-[#00f5d4]/30 hover:bg-[#00f5d4]/[0.05]">
                         <div className="flex items-center justify-between text-[#00f5d4]"><Icon size={18} /><span className="font-mono text-[10px] font-bold">{num}</span></div>
                         <p className="mt-4 font-display text-lg font-bold text-white">{title}</p>
-                        <p className="mt-2 text-sm leading-6 text-slate-500">{desc}</p>
+                        <p className="mt-2 text-sm leading-6 text-slate-400">{desc}</p>
                       </div>
                     ))}
                   </div>
 
                   <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-10">
                     {['MERN', 'SPRING BOOT', 'AGENTIC AI', 'DEVOPS', 'RAG', 'CLOUD'].map((t) => (
-                      <span key={t} className="rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-1.5 font-mono text-[10px] font-bold text-slate-300">{t}</span>
+                      <span key={t} className="rounded-full border border-white/12 bg-white/[0.08] px-3.5 py-1.5 font-mono text-[10px] font-bold text-slate-200">{t}</span>
                     ))}
                   </div>
                 </motion.div>
@@ -865,10 +1000,10 @@ export default function App() {
                   ].map(([Icon, title, desc], idx) => (
                     <motion.div key={title} variants={fadeUp} custom={idx + 1} className="glass border-glow rounded-[1.5rem] p-5 md:p-6 transition-all duration-300 hover:-translate-y-1">
                       <div className="flex gap-4">
-                        <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#00f5d4]/8 text-[#00f5d4] ring-1 ring-[#00f5d4]/20"><Icon size={20} /></div>
+                        <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#00f5d4]/10 text-[#00f5d4] ring-1 ring-[#00f5d4]/25"><Icon size={20} /></div>
                         <div>
                           <h3 className="font-display text-xl font-bold text-white">{title}</h3>
-                          <p className="mt-2 text-sm leading-7 text-slate-400">{desc}</p>
+                          <p className="mt-2 text-sm leading-7 text-slate-300">{desc}</p>
                         </div>
                       </div>
                     </motion.div>
@@ -895,13 +1030,13 @@ export default function App() {
                 {SKILL_GROUPS.map((g, idx) => (
                   <motion.div key={g.title} variants={scaleIn} custom={idx} className="glass border-glow rounded-[1.5rem] p-6 transition-all duration-300 hover:-translate-y-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <div className="grid size-10 place-items-center rounded-xl ring-1" style={{ background: `${g.accent}10`, color: g.accent, ringColor: `${g.accent}25` }}><g.icon size={18} /></div>
+                      <div className="grid size-10 place-items-center rounded-xl ring-1" style={{ background: `${g.accent}15`, color: g.accent, ringColor: `${g.accent}30` }}><g.icon size={18} /></div>
                       <h3 className="font-display text-xl font-bold text-white">{g.title}</h3>
                     </div>
-                    <p className="mt-2 text-sm leading-6 text-slate-500">{g.description}</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-400">{g.description}</p>
                     <div className="mt-5 flex flex-wrap gap-2">
                       {g.items.map((item) => (
-                        <span key={item} className="rounded-full border border-white/8 bg-white/[0.04] px-3 py-1.5 text-sm font-semibold text-slate-300 transition-all duration-300 hover:border-white/15 hover:bg-white/8 hover:text-white">{item}</span>
+                        <span key={item} className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-sm font-semibold text-slate-200 transition-all duration-300 hover:border-[#00f5d4]/40 hover:bg-[#00f5d4]/10 hover:text-white">{item}</span>
                       ))}
                     </div>
                   </motion.div>
@@ -930,7 +1065,7 @@ export default function App() {
                   <motion.div key={s.label} variants={scaleIn} custom={i} className="glass border-glow rounded-2xl p-5 text-center transition-all duration-300 hover:-translate-y-1">
                     <s.icon className="mx-auto mb-2 text-[#00f5d4]" size={20} />
                     <p className="stat-number text-2xl sm:text-3xl font-extrabold">{s.value}</p>
-                    <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">{s.label}</p>
+                    <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">{s.label}</p>
                   </motion.div>
                 ))}
               </motion.div>
@@ -962,24 +1097,24 @@ export default function App() {
                   <div className="grid gap-5">
                     {EXPERIENCES.map((exp, idx) => (
                       <motion.div key={exp.company} variants={fadeUp} custom={idx} className="relative pl-0 md:pl-14">
-                        <div className="timeline-dot hidden md:block" style={exp.current ? { borderColor: '#00f5d4', boxShadow: '0 0 16px rgba(0,245,212,0.4)' } : {}} />
+                        <div className="timeline-dot hidden md:block" style={exp.current ? { borderColor: '#00f5d4', boxShadow: '0 0 18px rgba(0,245,212,0.6)' } : {}} />
                         <div className="glass border-glow rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1">
                           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                             <div>
                               <div className="flex items-center gap-2">
                                 <h3 className="font-display text-xl font-bold text-white">{exp.role}</h3>
-                                {exp.current && <span className="rounded-full bg-[#00f5d4]/10 border border-[#00f5d4]/25 px-2 py-0.5 text-[10px] font-bold uppercase text-[#00f5d4]">Current</span>}
+                                {exp.current && <span className="rounded-full bg-[#00f5d4]/15 border border-[#00f5d4]/30 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#00f5d4]">Current</span>}
                               </div>
                               <p className="mt-1 font-semibold text-[#00f5d4]">{exp.company}</p>
                             </div>
                             <div className="text-left sm:text-right shrink-0">
                               <p className="text-sm font-bold text-white">{exp.period}</p>
-                              <p className="text-sm text-slate-500">{exp.location}</p>
+                              <p className="text-sm text-slate-400">{exp.location}</p>
                             </div>
                           </div>
                           <div className="mt-4 grid gap-2.5">
                             {exp.details.map((d, i) => (
-                              <p key={i} className="text-sm leading-7 text-slate-400 pl-4 border-l border-white/8">{d}</p>
+                              <p key={i} className="text-sm leading-7 text-slate-300 pl-4 border-l border-white/10">{d}</p>
                             ))}
                           </div>
                         </div>
@@ -993,11 +1128,11 @@ export default function App() {
                   <h3 className="font-display text-2xl font-bold text-white mb-6">Education</h3>
                   <div className="grid gap-4">
                     {EDUCATION.map((e) => (
-                      <div key={e.degree} className="flex gap-3 items-start rounded-xl border border-white/6 bg-white/[0.02] p-4 transition-all hover:border-white/12 hover:bg-white/[0.04]">
+                      <div key={e.degree} className="flex gap-3 items-start rounded-xl border border-white/10 bg-white/[0.03] p-4 transition-all hover:border-[#00f5d4]/30 hover:bg-white/[0.06]">
                         <e.icon className="shrink-0 mt-0.5 text-[#00f5d4]" size={18} />
                         <div>
                           <p className="text-sm font-bold text-white">{e.degree}</p>
-                          <p className="mt-1 text-xs text-slate-500">{e.institution}</p>
+                          <p className="mt-1 text-xs text-slate-400">{e.institution}</p>
                         </div>
                       </div>
                     ))}
@@ -1021,25 +1156,25 @@ export default function App() {
                     <div>
                       <p className="text-xs font-bold uppercase tracking-[0.35em] text-[#00f5d4]">Get in Touch</p>
                       <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white">Let's build something production-ready.</h2>
-                      <p className="mt-5 max-w-xl text-base leading-8 text-slate-400 md:text-lg">Available for full-stack engineering roles and projects involving MERN, Spring Boot, AI search, dashboards, ERP, EdTech, APIs, and DevOps deployment.</p>
+                      <p className="mt-5 max-w-xl text-base leading-8 text-slate-300 md:text-lg">Available for full-stack engineering roles and projects involving MERN, Spring Boot, AI search, dashboards, ERP, EdTech, APIs, and DevOps deployment.</p>
                       <div className="mt-8 flex flex-wrap gap-3">
                         {['Full-Time Roles', 'Freelance Projects', 'Contract Work', 'Consulting'].map((t) => (
-                          <span key={t} className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-slate-300">{t}</span>
+                          <span key={t} className="rounded-full border border-white/12 bg-white/[0.06] px-4 py-2 text-sm font-semibold text-slate-200">{t}</span>
                         ))}
                       </div>
                     </div>
                     <div className="grid gap-3">
-                      <a href="mailto:bablu.dangi9788@gmail.com" className="group rounded-2xl border border-white/8 bg-white/[0.04] p-5 transition-all duration-300 hover:border-[#00f5d4]/40 hover:bg-[#00f5d4]/5">
-                        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Email</p>
+                      <a href="mailto:bablu.dangi9788@gmail.com" className="group rounded-2xl border border-white/10 bg-white/[0.05] p-5 transition-all duration-300 hover:border-[#00f5d4]/40 hover:bg-[#00f5d4]/10">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400">Email</p>
                         <p className="mt-2 font-display text-lg font-bold text-white break-all group-hover:text-[#00f5d4] transition-colors">bablu.dangi9788@gmail.com</p>
                       </a>
-                      <a href="tel:+916266007182" className="group rounded-2xl border border-white/8 bg-white/[0.04] p-5 transition-all duration-300 hover:border-[#00f5d4]/40 hover:bg-[#00f5d4]/5">
-                        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Phone</p>
+                      <a href="tel:+916266007182" className="group rounded-2xl border border-white/10 bg-white/[0.05] p-5 transition-all duration-300 hover:border-[#00f5d4]/40 hover:bg-[#00f5d4]/10">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400">Phone</p>
                         <p className="mt-2 font-display text-xl font-bold text-white group-hover:text-[#00f5d4] transition-colors">+91 6266 007 182</p>
                       </a>
                       <div className="grid grid-cols-2 gap-3">
-                        <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" className="rounded-2xl border border-white/8 bg-white/[0.04] p-5 text-center font-bold text-white transition-all duration-300 hover:border-[#8b5cf6]/40 hover:bg-[#8b5cf6]/8 hover:text-[#8b5cf6]">LinkedIn</a>
-                        <a href="https://github.com/" target="_blank" rel="noreferrer" className="rounded-2xl border border-white/8 bg-white/[0.04] p-5 text-center font-bold text-white transition-all duration-300 hover:border-[#8b5cf6]/40 hover:bg-[#8b5cf6]/8 hover:text-[#8b5cf6]">GitHub</a>
+                        <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" className="rounded-2xl border border-white/10 bg-white/[0.05] p-5 text-center font-bold text-white transition-all duration-300 hover:border-[#8b5cf6]/50 hover:bg-[#8b5cf6]/10 hover:text-[#8b5cf6]">LinkedIn</a>
+                        <a href="https://github.com/" target="_blank" rel="noreferrer" className="rounded-2xl border border-white/10 bg-white/[0.05] p-5 text-center font-bold text-white transition-all duration-300 hover:border-[#8b5cf6]/50 hover:bg-[#8b5cf6]/10 hover:text-[#8b5cf6]">GitHub</a>
                       </div>
                     </div>
                   </div>
