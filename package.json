@@ -10,9 +10,12 @@
   },
   "dependencies": {
     "@paper-design/shaders-react": "^0.0.77",
+    "@studio-freight/lenis": "^1.0.42",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "latest",
+    "framer-motion": "^13.0.0",
+    "lenis": "^1.3.26",
     "lucide-react": "^1.24.0",
     "react": "latest",
     "react-dom": "latest",

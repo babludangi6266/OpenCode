@@ -1,147 +1,350 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
-import { ArrowUpRight, BrainCircuit, Code2, Database, GitBranch, Rocket, ScanSearch, ServerCog } from 'lucide-react';
-import Water from '@/components/ui/water';
-import HeroSection from '@/components/ui/glassmorphism-trust-hero';
+import { useEffect, useRef, useState, useMemo } from 'react';
+import { motion, useScroll, useTransform, useSpring, useInView, AnimatePresence } from 'framer-motion';
+import Lenis from 'lenis';
+import {
+  ArrowUpRight, ArrowRight, BrainCircuit, Code2, Database, GitBranch,
+  Rocket, ScanSearch, ServerCog, Mail, Phone, Heart, Layers,
+  ChevronDown, Star, Play, Sparkles, Monitor, Cpu, Globe2,
+  Terminal, FileCode, Boxes, Cloud, Shield, Zap, Award,
+  Users, Clock, TrendingUp, CheckCircle2, X
+} from 'lucide-react';
 
-const navItems = ['About', 'Skills', 'Projects', 'Experience', 'Contact'];
+/* ═══ Inline brand icons (removed from lucide-react v1.24+) ═══ */
+function LinkedinIcon({ size = 16, className = '' }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect width="4" height="12" x="2" y="9" /><circle cx="4" cy="4" r="2" />
+    </svg>
+  );
+}
+function GithubIcon({ size = 16, className = '' }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+      <path d="M9 18c-4.51 2-5-2-7-2" />
+    </svg>
+  );
+}
 
-const skills = [
-  'JavaScript ES6+',
-  'React.js',
-  'Redux',
-  'Material UI',
-  'Node.js',
-  'Express.js',
-  'Spring Boot',
-  'REST APIs',
-  'MongoDB',
-  'MySQL',
-  'Oracle',
-  'Vector DB',
-  'Agentic AI',
-  'RAG',
-  'AWS S3',
-  'Firebase',
-  'Nginx',
-  'PM2',
-  'Razorpay',
-  'RBAC',
+/* ═══════════════════════════════════════════════════════════════
+   DATA
+   ═══════════════════════════════════════════════════════════════ */
+const NAV_ITEMS = ['About', 'Skills', 'Projects', 'Experience', 'Contact'];
+
+const SKILLS_MARQUEE = [
+  'JavaScript ES6+', 'React.js', 'Redux', 'Material UI', 'Node.js', 'Express.js',
+  'Spring Boot', 'REST APIs', 'MongoDB', 'MySQL', 'Oracle', 'Vector DB',
+  'Agentic AI', 'RAG', 'AWS S3', 'Firebase', 'Nginx', 'PM2', 'Razorpay', 'RBAC',
+  'Tailwind CSS', 'Git', 'Docker', 'CI/CD',
 ];
 
-const skillGroups = [
+const SKILL_GROUPS = [
   {
-    title: 'Frontend Systems',
-    items: ['React.js', 'Redux', 'Material UI', 'HTML5', 'CSS3', 'Responsive UI'],
+    title: 'Frontend Engineering',
+    icon: Monitor,
+    accent: '#00f5d4',
+    description: 'Pixel-perfect, performant, accessible interfaces built with modern React patterns.',
+    items: ['React.js', 'Redux', 'Material UI', 'Tailwind CSS', 'HTML5 / CSS3', 'Responsive Design', 'Framer Motion'],
   },
   {
-    title: 'Backend + AI',
-    items: ['Node.js', 'Express.js', 'Spring Boot', 'REST API Design', 'Agentic AI', 'RAG Architecture'],
+    title: 'Backend & AI Systems',
+    icon: BrainCircuit,
+    accent: '#8b5cf6',
+    description: 'Scalable APIs, agentic workflows, and intelligent search powered by RAG.',
+    items: ['Node.js', 'Express.js', 'Spring Boot', 'REST API Design', 'Agentic AI', 'RAG Architecture', 'Vector Database'],
   },
   {
-    title: 'Data + DevOps',
-    items: ['MongoDB', 'MySQL', 'Oracle', 'Vector Database', 'AWS S3', 'Firebase', 'VPS', 'Nginx', 'PM2'],
+    title: 'Data & Infrastructure',
+    icon: Cloud,
+    accent: '#fbbf24',
+    description: 'Production databases, cloud storage, and DevOps pipelines for 99%+ uptime.',
+    items: ['MongoDB', 'MySQL', 'Oracle', 'AWS S3', 'Firebase', 'VPS / Nginx', 'PM2', 'Docker'],
   },
 ];
 
-const projects = [
+const PROJECTS = [
   {
     name: 'Summer70',
     label: 'Solo EdTech Platform',
+    badge: 'Production',
     href: 'https://summer70.com',
     visual: 'learning',
     image: 'https://images.unsplash.com/photo-1501504905252-473c47e087f8?auto=format&fit=crop&w=1200&q=85',
-    imageAlt: 'Developer learning with a laptop and code editor',
+    imageAlt: 'Student learning with laptop',
     stack: ['MERN', 'Redux', 'Material UI', 'VPS', 'Nginx', 'Razorpay', 'Bunny.net CDN'],
-    impact: 'End-to-end learning platform with paid access, video delivery, assessments, and production deployment.',
+    impact: 'End-to-end learning platform with paid access, video delivery, assessments, and production deployment serving hundreds of students.',
     points: [
-      'Architected and deployed a scalable MERN platform on Hostinger VPS with Nginx reverse proxy and PM2.',
-      'Integrated Bunny.net CDN for low-latency HD lecture delivery with secure upload and CORS handling.',
-      'Built OTP authentication, Razorpay payments, access gates, timers, negative marking, and analytics.',
+      'Architected and deployed a scalable MERN platform on Hostinger VPS with Nginx reverse proxy and PM2 process management for zero-downtime operation.',
+      'Integrated Bunny.net CDN for low-latency HD lecture delivery with secure upload pipelines, CORS handling, and adaptive streaming for 3G+ connections.',
+      'Built OTP authentication, Razorpay payment gateway, course access gates, timed assessments with negative marking, and real-time analytics dashboard.',
     ],
+    metrics: { users: '500+', apis: '120+', uptime: '99.8%' },
   },
   {
     name: 'ICAR-CIWA NISWA',
     label: 'Government Research Platform',
+    badge: 'Production',
     href: 'https://icar-ciwa-niswa.in',
     visual: 'ai-search',
     image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=85',
-    imageAlt: 'Close-up of a computer circuit board',
+    imageAlt: 'Circuit board close-up',
     stack: ['React', 'Node.js', 'Express', 'MySQL', 'Firebase', 'AWS S3', 'Agentic AI', 'RAG'],
-    impact: 'National agricultural data platform powering policy research with natural-language AI search.',
+    impact: 'National agricultural data platform powering policy research with natural-language AI search over gender-disaggregated farm datasets.',
     points: [
-      'Built a full-stack database platform for high-volume gender-disaggregated farm data.',
-      'Designed AI search with Agentic workflows, RAG, and vector database powered analytics.',
-      'Delivered optimized MySQL schemas, 300+ REST APIs, S3 media storage, and VPS deployment.',
+      'Built a full-stack database platform for high-volume gender-disaggregated farm data with complex relational schemas and multi-stakeholder access controls.',
+      'Designed AI search engine using Agentic workflows, RAG (Retrieval Augmented Generation), and vector database for natural-language querying over policy documents.',
+      'Delivered optimized MySQL schemas, 300+ REST APIs, S3 media storage, Firebase auth, and production VPS deployment with monitoring and backup pipelines.',
     ],
+    metrics: { users: '1000+', apis: '300+', uptime: '99.5%' },
   },
   {
     name: 'ERP Excel',
     label: 'Manufacturing ERP',
+    badge: 'Production',
     href: 'https://erp-excel.tech',
     visual: 'erp',
     image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=85',
-    imageAlt: 'Engineer reviewing manufacturing operations',
+    imageAlt: 'Manufacturing facility operations',
     stack: ['MERN', 'MySQL', 'RBAC', 'WhatsApp Integration', 'VPS'],
-    impact: 'Custom ERP for manufacturing operations, inventory, production tracking, and reporting.',
+    impact: 'Custom ERP system for manufacturing operations — inventory management, production tracking, reporting, and multi-role organizational workflows.',
     points: [
-      'Translated complex manufacturing requirements into structured digital workflows.',
-      'Implemented secure role-based access for multi-user organizational hierarchies.',
-      'Engineered relational schemas for interconnected enterprise data and real-time insights.',
+      'Translated complex manufacturing requirements into structured digital workflows covering raw materials, production batches, quality checks, and shipping.',
+      'Implemented secure role-based access control (RBAC) for multi-user organizational hierarchies — from factory floor operators to management dashboards.',
+      'Engineered relational schemas for interconnected enterprise data and built real-time reporting with WhatsApp notification integration for critical alerts.',
     ],
+    metrics: { users: '200+', apis: '150+', uptime: '99.9%' },
+  },
+  {
+    name: 'AKG Properties',
+    label: 'Real Estate Platform',
+    badge: 'Client',
+    href: 'https://akg-property.vercel.app/',
+    visual: 'property',
+    image: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=85',
+    imageAlt: 'Modern luxury building',
+    stack: ['React', 'Vite', 'Tailwind CSS', 'Responsive Design', 'SEO', 'Vercel'],
+    impact: 'Premium real estate web platform for the Aadish Kamakshi Group — supporting buy, sell, rent services with 5-step property verification and corporate gold-accent design.',
+    points: [
+      'Built a premium corporate-grade landing platform with gold-accent dark theme, grid-based service layouts, and modular card components for property listings.',
+      'Engineered multi-division service architecture (Property, Finance, Import/Export) with dynamic "Coming Soon" and "Active" module states and CTA routing.',
+      'Implemented testimonials carousel, trust verification checklist, responsive property category sections, and SEO-optimized meta structure for organic discovery.',
+    ],
+    metrics: { views: '2K+', sections: '12+', score: '95 SEO' },
+  },
+  {
+    name: 'Travel Culture',
+    label: 'Travel & Tourism Platform',
+    badge: 'Client',
+    href: 'https://trave-culture.vercel.app/',
+    visual: 'travel',
+    image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=85',
+    imageAlt: 'Scenic travel destination',
+    stack: ['React', 'Vite', 'Dark/Light Theme', 'Carousel UI', 'WhatsApp API', 'Vercel'],
+    impact: 'Full-featured travel agency platform with immersive hero carousels, tour packages with pricing, destination search, and WhatsApp-integrated booking.',
+    points: [
+      'Developed immersive multi-slide hero carousel with thumbnail navigation, destination search filters, and category-based tour discovery for 50+ destinations.',
+      'Built featured tour package listings with discount badges, pricing breakdowns, IATA accreditation badges, and traveler review dashboards with ratings.',
+      'Integrated WhatsApp floating action for instant itinerary planning, implemented light/dark theme toggle with smooth CSS transitions, and mobile-first design.',
+    ],
+    metrics: { destinations: '50+', packages: '30+', theme: '2 modes' },
+  },
+  {
+    name: 'AURÉA Living',
+    label: 'E-Commerce / Home Décor',
+    badge: 'Client',
+    href: 'https://homedecor-pi.vercel.app/',
+    visual: 'ecommerce',
+    image: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=85',
+    imageAlt: 'Elegant interior design',
+    stack: ['React', 'Vite', 'Product Catalog', 'Snap Scroll', 'Cart System', 'Vercel'],
+    impact: 'Luxury e-commerce storefront for handcrafted home furnishings — editorial-grade minimalist design, horizontal snap-scroll catalogs, and social-proof gallery.',
+    points: [
+      'Crafted luxury editorial-grade storefront with monochromatic dark theme, elegant serif typography, spacious whitespace-driven layouts, and premium micro-animations.',
+      'Built horizontal snap-scroll product catalogs with zoom-on-hover effects, quick-add cart triggers, structured pricing cards with star ratings and material tags.',
+      'Implemented social proof gallery (#AUREALiving), community favorites slider, multi-column footer with Shop/Brand/Support categorization, and newsletter capture.',
+    ],
+    metrics: { products: '80+', categories: '8+', design: 'Editorial' },
   },
 ];
 
-const experiences = [
+const EXPERIENCES = [
   {
     role: 'Associate Software Engineer',
     company: 'Technoboot Pvt. Ltd.',
-    period: 'Apr 2025 - Present',
+    period: 'Apr 2025 – Present',
     location: 'Bhubaneswar, Odisha',
+    current: true,
     details: [
-      'Developed scalable MERN applications, REST APIs, and responsive React frontends.',
-      'Optimized backend queries and frontend rendering to reduce load times by about 20%.',
-      'Resolved production bugs across applications serving 1000+ users while maintaining >99% uptime.',
+      'Developing scalable MERN applications, REST APIs, and responsive React frontends for client products across EdTech, Government, and ERP domains.',
+      'Optimized backend queries and frontend rendering to reduce load times by ~20% and improve Lighthouse scores across production applications.',
+      'Resolved production bugs across applications serving 1,000+ users while maintaining >99% uptime and zero data-loss incidents.',
+      'Led technical architecture decisions for new features, including AI search integration and real-time notification systems.',
     ],
   },
   {
     role: 'Full Stack Developer Intern',
     company: 'Credmarg Technologies Pvt. Ltd.',
-    period: 'Apr 2024 - Jul 2024',
-    location: 'Hyderabad',
+    period: 'Apr 2024 – Jul 2024',
+    location: 'Hyderabad, Telangana',
+    current: false,
     details: [
-      'Built and integrated frontend and backend modules for fintech workflows.',
-      'Contributed to secure, scalable product development, debugging, and code reviews.',
+      'Built and integrated frontend and backend modules for fintech workflows including KYC verification, loan processing, and payment dashboards.',
+      'Contributed to secure, scalable product development, participated in code reviews, sprint planning, and CI/CD pipeline improvements.',
     ],
   },
   {
     role: 'Trainee Software Developer',
     company: 'Ypsilon IT Solutions',
-    period: 'Dec 2022 - May 2023',
-    location: 'Indore',
+    period: 'Dec 2022 – May 2023',
+    location: 'Indore, Madhya Pradesh',
+    current: false,
     details: [
-      'Maintained databases, participated in code reviews, and followed team development practices.',
+      'Maintained databases, participated in code reviews, and followed Agile team development practices. Learned production workflow standards.',
     ],
   },
 ];
 
-const education = [
-  'Bachelor of Computer Application - Govt. Nirbhay Singh Patel Science College, Indore',
-  'Intermediate Science - Kalidas Vidhya Niketan H.S. School, Soyat - 78.23%',
-  'Matriculation - Kalidas Vidhya Niketan H.S. School, Soyat - 86%',
+const EDUCATION = [
+  {
+    degree: 'Bachelor of Computer Application (BCA)',
+    institution: 'Govt. Nirbhay Singh Patel Science College, Indore',
+    icon: Award,
+  },
+  {
+    degree: 'Intermediate Science — 78.23%',
+    institution: 'Kalidas Vidhya Niketan H.S. School, Soyat',
+    icon: FileCode,
+  },
+  {
+    degree: 'Matriculation — 86%',
+    institution: 'Kalidas Vidhya Niketan H.S. School, Soyat',
+    icon: CheckCircle2,
+  },
 ];
 
+const STATS = [
+  { value: '6+', label: 'Projects Shipped', icon: Boxes },
+  { value: '1000+', label: 'Users Served', icon: Users },
+  { value: '300+', label: 'REST APIs Built', icon: Terminal },
+  { value: '99%+', label: 'Uptime Record', icon: TrendingUp },
+];
+
+/* ═══════════════════════════════════════════════════════════════
+   ANIMATION VARIANTS
+   ═══════════════════════════════════════════════════════════════ */
+const fadeUp = {
+  hidden: { opacity: 0, y: 50 },
+  visible: (i = 0) => ({
+    opacity: 1, y: 0,
+    transition: { duration: 0.7, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] },
+  }),
+};
+
+const fadeIn = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.6, ease: 'easeOut' } },
+};
+
+const scaleIn = {
+  hidden: { opacity: 0, scale: 0.92 },
+  visible: (i = 0) => ({
+    opacity: 1, scale: 1,
+    transition: { duration: 0.6, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] },
+  }),
+};
+
+const stagger = {
+  visible: { transition: { staggerChildren: 0.1 } },
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   UTILITY HOOKS
+   ═══════════════════════════════════════════════════════════════ */
+function useMotionInView(options = {}) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-60px', ...options });
+  return [ref, inView];
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BACKGROUND COMPONENTS
+   ═══════════════════════════════════════════════════════════════ */
+function AnimatedBackground() {
+  return (
+    <>
+      {/* Mesh gradient */}
+      <div className="mesh-bg" aria-hidden="true" />
+
+      {/* Floating orbs */}
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
+        <div className="orb orb-1" />
+        <div className="orb orb-2" />
+        <div className="orb orb-3" />
+        <div className="orb orb-4" />
+      </div>
+
+      {/* Circuit pattern */}
+      <div className="circuit-overlay" aria-hidden="true">
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="circuit-pattern" width="200" height="200" patternUnits="userSpaceOnUse">
+              <path d="M20 100 H80 M80 100 V60 H140 M140 60 V20" stroke="rgba(0,245,212,0.5)" strokeWidth="1" fill="none" />
+              <path d="M100 180 V140 H160 V100" stroke="rgba(139,92,246,0.4)" strokeWidth="1" fill="none" />
+              <circle cx="80" cy="100" r="3" fill="rgba(0,245,212,0.6)" />
+              <circle cx="140" cy="60" r="3" fill="rgba(0,245,212,0.6)" />
+              <circle cx="140" cy="20" r="2" fill="rgba(139,92,246,0.5)" />
+              <circle cx="160" cy="100" r="3" fill="rgba(139,92,246,0.5)" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#circuit-pattern)" />
+        </svg>
+      </div>
+
+      {/* Noise texture */}
+      <div className="noise-overlay" aria-hidden="true" />
+    </>
+  );
+}
+
+function SectionDivider() {
+  return <div className="section-divider my-6" aria-hidden="true" />;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SECTION HEADING
+   ═══════════════════════════════════════════════════════════════ */
+function SectionHeading({ eyebrow, title, description }) {
+  const [ref, inView] = useMotionInView();
+  return (
+    <motion.div
+      ref={ref}
+      initial="hidden"
+      animate={inView ? 'visible' : 'hidden'}
+      variants={stagger}
+      className="mx-auto mb-14 max-w-3xl text-center"
+    >
+      <motion.p variants={fadeUp} className="mb-3 text-xs font-bold uppercase tracking-[0.35em] text-[#00f5d4]">{eyebrow}</motion.p>
+      <motion.h2 variants={fadeUp} custom={1} className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl lg:text-[3.25rem]">{title}</motion.h2>
+      {description && <motion.p variants={fadeUp} custom={2} className="mt-5 text-base leading-8 text-slate-400 md:text-lg">{description}</motion.p>}
+    </motion.div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TECH VISUALS (SVG)
+   ═══════════════════════════════════════════════════════════════ */
 function TechnologyVisual({ variant }) {
   if (variant === 'learning') {
     return (
-      <svg viewBox="0 0 480 240" className="tech-visual" role="img" aria-label="EdTech course dashboard illustration">
-        <rect width="480" height="240" rx="22" fill="#081b2b" />
-        <rect x="18" y="18" width="444" height="204" rx="16" fill="#0e2a3b" stroke="#286377" />
+      <svg viewBox="0 0 480 240" className="tech-visual" role="img" aria-label="EdTech dashboard">
+        <rect width="480" height="240" rx="18" fill="#081b2b" />
+        <rect x="18" y="18" width="444" height="204" rx="14" fill="#0e2a3b" stroke="#286377" strokeOpacity=".4" />
         <rect x="38" y="40" width="105" height="14" rx="7" fill="#00f5d4" opacity=".8" />
         <rect x="38" y="70" width="178" height="100" rx="10" fill="#102f45" />
-        <path d="M70 145 L100 112 L126 130 L164 87 L192 145 Z" fill="#00f5d4" opacity=".72" />
         <circle cx="126" cy="120" r="23" fill="#07111f" stroke="#fff" strokeOpacity=".7" />
         <path d="M121 110 L121 130 L138 120 Z" fill="white" />
-        <rect x="236" y="70" width="185" height="12" rx="6" fill="#dbeafe" opacity=".8" />
+        <rect x="236" y="70" width="185" height="12" rx="6" fill="#dbeafe" opacity=".7" />
         <rect x="236" y="95" width="144" height="9" rx="4" fill="#8aa8b9" />
         <rect x="236" y="120" width="162" height="9" rx="4" fill="#8aa8b9" />
         <rect x="236" y="151" width="137" height="22" rx="11" fill="#8b5cf6" />
@@ -150,161 +353,405 @@ function TechnologyVisual({ variant }) {
       </svg>
     );
   }
-
   if (variant === 'ai-search') {
     return (
-      <svg viewBox="0 0 480 240" className="tech-visual" role="img" aria-label="Agentic AI and RAG search illustration">
-        <rect width="480" height="240" rx="22" fill="#090f27" />
+      <svg viewBox="0 0 480 240" className="tech-visual" role="img" aria-label="AI search system">
+        <rect width="480" height="240" rx="18" fill="#090f27" />
         <path d="M115 71 C170 30 206 66 240 120 S328 208 390 164" fill="none" stroke="#244b78" strokeWidth="2" />
         <path d="M90 172 C159 200 199 119 240 120 S340 49 409 94" fill="none" stroke="#7447c4" strokeWidth="2" />
-        {[[94, 172, '#00f5d4'], [115, 71, '#8b5cf6'], [240, 120, '#fbbf24'], [390, 164, '#00f5d4'], [409, 94, '#8b5cf6']].map(([cx, cy, fill]) => (
-          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="15" fill={fill} opacity=".95" />
+        {[[94,172,'#00f5d4'],[115,71,'#8b5cf6'],[240,120,'#fbbf24'],[390,164,'#00f5d4'],[409,94,'#8b5cf6']].map(([cx,cy,fill]) => (
+          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="14" fill={fill} opacity=".9" />
         ))}
-        <circle cx="240" cy="120" r="39" fill="#0c1838" stroke="#00f5d4" strokeWidth="2" />
-        <path d="M218 114 H262 M218 128 H252" stroke="#d9ffff" strokeWidth="4" strokeLinecap="round" />
-        <text x="240" y="174" fill="#a6bac9" textAnchor="middle" fontSize="12" fontFamily="monospace">AGENTIC RAG QUERY FLOW</text>
-        <rect x="32" y="28" width="116" height="24" rx="12" fill="#00f5d4" fillOpacity=".15" stroke="#00f5d4" strokeOpacity=".55" />
-        <text x="90" y="44" fill="#bffff6" textAnchor="middle" fontSize="11" fontFamily="monospace">VECTOR DB</text>
-        <rect x="326" y="188" width="122" height="24" rx="12" fill="#8b5cf6" fillOpacity=".16" stroke="#8b5cf6" strokeOpacity=".7" />
-        <text x="387" y="204" fill="#e1d5ff" textAnchor="middle" fontSize="11" fontFamily="monospace">POLICY DATA</text>
+        <circle cx="240" cy="120" r="38" fill="#0c1838" stroke="#00f5d4" strokeWidth="2" />
+        <path d="M218 114 H262 M218 128 H252" stroke="#d9ffff" strokeWidth="3.5" strokeLinecap="round" />
+        <text x="240" y="176" fill="#a6bac9" textAnchor="middle" fontSize="11" fontFamily="monospace">AGENTIC RAG QUERY</text>
       </svg>
     );
   }
-
-  return (
-    <svg viewBox="0 0 480 240" className="tech-visual" role="img" aria-label="Manufacturing ERP dashboard illustration">
-      <rect width="480" height="240" rx="22" fill="#11192a" />
-      <rect x="26" y="25" width="428" height="190" rx="16" fill="#15243a" stroke="#35516d" />
-      <rect x="46" y="48" width="95" height="130" rx="10" fill="#0d1729" />
-      {['Inventory', 'Production', 'Reports'].map((item, index) => <text key={item} x="60" y={76 + index * 33} fill={index === 1 ? '#00f5d4' : '#90a7bd'} fontSize="11" fontFamily="monospace">{item}</text>)}
-      <rect x="164" y="48" width="258" height="38" rx="8" fill="#1b334f" />
-      <text x="180" y="72" fill="#dbf7ff" fontSize="12" fontFamily="monospace">FACTORY OPERATIONS / LIVE</text>
-      <rect x="164" y="104" width="112" height="74" rx="9" fill="#102b3b" />
-      <rect x="294" y="104" width="128" height="74" rx="9" fill="#202040" />
-      <path d="M178 158 L198 138 L218 151 L250 117 L262 126" fill="none" stroke="#00f5d4" strokeWidth="3" />
-      <rect x="310" y="145" width="18" height="19" rx="2" fill="#8b5cf6" />
-      <rect x="338" y="125" width="18" height="39" rx="2" fill="#00f5d4" />
-      <rect x="366" y="136" width="18" height="28" rx="2" fill="#fbbf24" />
-      <rect x="394" y="114" width="18" height="50" rx="2" fill="#ff7a90" />
-      <circle cx="436" cy="54" r="7" fill="#00f5d4" className="status-pulse" />
-    </svg>
-  );
-}
-
-function WaterAmbience() {
-  return (
-    <div className="pointer-events-none fixed inset-0 -z-20 overflow-hidden" aria-hidden="true">
-      <Water
-        image="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=2200&q=85"
-        colorBack="#061a2c"
-        colorHighlight="#00f5d4"
-        highlights={0.56}
-        layering={0.73}
-        edges={0.48}
-        waves={0.46}
-        caustic={0.42}
-        size={1.25}
-        speed={0.42}
-        scale={1.7}
-        fit="cover"
-        style={{ width: '100%', height: '100%', opacity: 0.48 }}
-      />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(3,9,20,.34),rgba(3,9,20,.75))]" />
-    </div>
-  );
-}
-
-function MagneticCard({ children, className = '' }) {
-  const cardRef = useRef(null);
-
-  const handleMove = (event) => {
-    const card = cardRef.current;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    card.style.setProperty('--x', `${x}px`);
-    card.style.setProperty('--y', `${y}px`);
-  };
-
-  return (
-    <div
-      ref={cardRef}
-      onMouseMove={handleMove}
-      className={`group relative overflow-hidden rounded-[2rem] ${className}`}
-    >
-      <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-        <div className="absolute size-52 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyber/18 blur-3xl" style={{ left: 'var(--x)', top: 'var(--y)' }} />
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function SectionLabel({ eyebrow, title, copy }) {
-  return (
-    <div className="mx-auto mb-10 max-w-3xl text-center">
-      <p className="mb-3 text-xs font-bold uppercase tracking-[0.35em] text-cyber">{eyebrow}</p>
-      <h2 className="font-display text-3xl font-bold tracking-tight text-white md:text-5xl">{title}</h2>
-      {copy ? <p className="mt-4 text-base leading-8 text-slate-300 md:text-lg">{copy}</p> : null}
-    </div>
-  );
-}
-
-/* ===== Scroll-reveal hook ===== */
-function useScrollReveal() {
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    // Check if reduced motion is preferred
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      el.classList.add('revealed');
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.classList.add('revealed');
-          observer.unobserve(el);
-        }
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+  if (variant === 'erp') {
+    return (
+      <svg viewBox="0 0 480 240" className="tech-visual" role="img" aria-label="ERP dashboard">
+        <rect width="480" height="240" rx="18" fill="#11192a" />
+        <rect x="26" y="25" width="428" height="190" rx="14" fill="#15243a" stroke="#35516d" strokeOpacity=".4" />
+        <rect x="46" y="48" width="95" height="130" rx="10" fill="#0d1729" />
+        {['Inventory','Production','Reports'].map((t,i) => <text key={t} x="60" y={76+i*33} fill={i===1?'#00f5d4':'#90a7bd'} fontSize="11" fontFamily="monospace">{t}</text>)}
+        <rect x="164" y="48" width="258" height="38" rx="8" fill="#1b334f" />
+        <text x="180" y="72" fill="#dbf7ff" fontSize="12" fontFamily="monospace">FACTORY OPS / LIVE</text>
+        <path d="M178 158 L198 138 L218 151 L250 117 L262 126" fill="none" stroke="#00f5d4" strokeWidth="3" />
+        <rect x="310" y="145" width="18" height="19" rx="2" fill="#8b5cf6" />
+        <rect x="338" y="125" width="18" height="39" rx="2" fill="#00f5d4" />
+        <rect x="366" y="136" width="18" height="28" rx="2" fill="#fbbf24" />
+        <rect x="394" y="114" width="18" height="50" rx="2" fill="#f472b6" />
+        <circle cx="436" cy="54" r="7" fill="#00f5d4" className="status-pulse" />
+      </svg>
     );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return ref;
+  }
+  if (variant === 'property') {
+    return (
+      <svg viewBox="0 0 480 240" className="tech-visual" role="img" aria-label="Real estate dashboard">
+        <rect width="480" height="240" rx="18" fill="#0A1128" />
+        <rect x="20" y="20" width="440" height="200" rx="14" fill="#0F1B35" stroke="#C5A880" strokeOpacity=".2" />
+        <rect x="38" y="36" width="120" height="16" rx="8" fill="#C5A880" opacity=".75" />
+        <rect x="38" y="68" width="130" height="80" rx="10" fill="#162044" stroke="#C5A880" strokeOpacity=".15" />
+        <rect x="46" y="76" width="114" height="40" rx="6" fill="#1A2A50" />
+        <rect x="46" y="124" width="70" height="8" rx="4" fill="#C5A880" opacity=".5" />
+        <rect x="178" y="68" width="130" height="80" rx="10" fill="#162044" stroke="#C5A880" strokeOpacity=".15" />
+        <rect x="186" y="76" width="114" height="40" rx="6" fill="#1A2A50" />
+        <rect x="186" y="124" width="70" height="8" rx="4" fill="#C5A880" opacity=".5" />
+        <rect x="318" y="68" width="130" height="80" rx="10" fill="#162044" stroke="#C5A880" strokeOpacity=".15" />
+        <text x="383" y="100" fill="#C5A880" textAnchor="middle" fontSize="22" fontFamily="monospace" fontWeight="bold">₹</text>
+        <rect x="38" y="164" width="410" height="36" rx="10" fill="#162044" />
+        <text x="240" y="185" fill="#7A8AAA" textAnchor="middle" fontSize="10" fontFamily="monospace">BUY • SELL • RENT</text>
+      </svg>
+    );
+  }
+  if (variant === 'travel') {
+    return (
+      <svg viewBox="0 0 480 240" className="tech-visual" role="img" aria-label="Travel platform">
+        <rect width="480" height="240" rx="18" fill="#1A0E0A" />
+        <rect x="18" y="18" width="444" height="204" rx="14" fill="#231510" stroke="#E85D3D" strokeOpacity=".15" />
+        <rect x="34" y="34" width="220" height="120" rx="12" fill="#2D1A14" />
+        <text x="144" y="85" fill="#E85D3D" textAnchor="middle" fontSize="14" fontFamily="monospace" fontWeight="bold">01/07</text>
+        <text x="144" y="105" fill="#FFE0D5" textAnchor="middle" fontSize="10" fontFamily="monospace">DESTINATION</text>
+        <rect x="60" y="132" width="80" height="12" rx="6" fill="#E85D3D" opacity=".65" />
+        <rect x="268" y="34" width="56" height="56" rx="8" fill="#2D1A14" stroke="#E85D3D" strokeOpacity=".25" />
+        <rect x="332" y="34" width="56" height="56" rx="8" fill="#2D1A14" stroke="#F2B84B" strokeOpacity=".25" />
+        <rect x="396" y="34" width="56" height="56" rx="8" fill="#2D1A14" stroke="#E85D3D" strokeOpacity=".25" />
+        <rect x="268" y="100" width="184" height="54" rx="8" fill="#2D1A14" stroke="#E85D3D" strokeOpacity=".1" />
+        <rect x="34" y="170" width="418" height="36" rx="10" fill="#2D1A14" />
+        <circle cx="56" cy="188" r="8" fill="#25D366" opacity=".5" />
+        <text x="240" y="220" fill="#7A6A5A" textAnchor="middle" fontSize="9" fontFamily="monospace">IATA ACCREDITED</text>
+      </svg>
+    );
+  }
+  if (variant === 'ecommerce') {
+    return (
+      <svg viewBox="0 0 480 240" className="tech-visual" role="img" aria-label="E-commerce storefront">
+        <rect width="480" height="240" rx="18" fill="#0C0C0C" />
+        <rect x="18" y="18" width="444" height="204" rx="14" fill="#141414" stroke="#3A3A3A" strokeOpacity=".4" />
+        <rect x="34" y="32" width="100" height="14" rx="7" fill="#E8E0D4" opacity=".75" />
+        {[34,144,254].map((x) => (
+          <g key={x}>
+            <rect x={x} y="58" width="100" height="100" rx="10" fill="#1E1E1E" stroke="#3A3A3A" strokeOpacity=".25" />
+            <rect x={x+8} y="66" width="84" height="56" rx="6" fill="#252525" />
+            <rect x={x+8} y="130" width="60" height="8" rx="4" fill="#E8E0D4" opacity=".5" />
+            <rect x={x+8} y="142" width="40" height="6" rx="3" fill="#8A8A8A" />
+          </g>
+        ))}
+        <rect x="364" y="58" width="90" height="100" rx="10" fill="#1E1E1E" stroke="#E8E0D4" strokeOpacity=".12" />
+        <text x="409" y="85" fill="#E8E0D4" textAnchor="middle" fontSize="16" fontFamily="monospace">🛒</text>
+        <rect x="34" y="172" width="418" height="34" rx="10" fill="#1E1E1E" />
+        <text x="240" y="192" fill="#8A8A8A" textAnchor="middle" fontSize="9" fontFamily="monospace">#AUREALIVING</text>
+      </svg>
+    );
+  }
+  return null;
 }
 
-function RevealSection({ children, className = '', id }) {
-  const ref = useScrollReveal();
+/* ═══════════════════════════════════════════════════════════════
+   HERO SECTION
+   ═══════════════════════════════════════════════════════════════ */
+function HeroSection() {
+  const { scrollYProgress } = useScroll();
+  const y = useTransform(scrollYProgress, [0, 0.25], [0, -100]);
+  const opacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
+
   return (
-    <section id={id} ref={ref} className={`section-reveal ${className}`}>
-      {children}
+    <section id="top" className="relative flex min-h-screen items-center overflow-hidden pt-20">
+      {/* Video background */}
+      <div className="absolute inset-0 z-0">
+        <video autoPlay loop playsInline muted preload="auto" className="absolute inset-0 w-full h-full object-cover opacity-30">
+          <source src="/hero_video.mp4" type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-gradient-to-r from-[#030712]/95 via-[#030712]/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#030712]/60 via-transparent to-[#030712]" />
+      </div>
+
+      <motion.div style={{ y, opacity }} className="relative z-10 mx-auto w-full max-w-7xl px-5 py-20 sm:px-6 md:px-8">
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-16">
+          {/* Left */}
+          <div className="flex-1 flex flex-col items-start space-y-6">
+            <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.7 }}>
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#00f5d4]/25 bg-[#00f5d4]/8 px-4 py-2 backdrop-blur-md">
+                <Sparkles className="w-3.5 h-3.5 text-[#00f5d4]" />
+                <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#00f5d4]">Full Stack Engineer • 2+ Years</span>
+                <Star className="w-3 h-3 text-[#fbbf24] fill-[#fbbf24]" />
+              </div>
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.35, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.5rem] font-extrabold leading-[1.08] tracking-[-0.03em]"
+            >
+              <span className="block text-white">Shipping</span>
+              <span className="block gradient-text">Production Systems</span>
+              <span className="block text-white">That Scale.</span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5, duration: 0.7 }}
+              className="max-w-lg text-sm sm:text-base md:text-lg leading-relaxed text-slate-400"
+            >
+              Building full-stack platforms across EdTech, government research, fintech, and manufacturing — with architecture-first thinking, AI-powered search, and production-grade DevOps.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 25 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.65, duration: 0.7 }}
+              className="flex flex-wrap items-center gap-3 sm:gap-4"
+            >
+              <a href="#projects" className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 sm:px-7 sm:py-3.5 text-sm font-bold text-[#030712] transition-all duration-300 hover:scale-[1.04] hover:bg-[#00f5d4] hover:shadow-[0_0_40px_rgba(0,245,212,0.22)] active:scale-[0.97]">
+                View Projects <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </a>
+              <a href="mailto:bablu.dangi9788@gmail.com" className="group inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/8 px-5 py-3 sm:px-7 sm:py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/15 hover:border-white/20">
+                <Mail className="w-4 h-4" /> Get In Touch
+              </a>
+            </motion.div>
+
+            {/* Quick stats */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.8, duration: 0.7 }}
+              className="flex gap-8 pt-4"
+            >
+              {[['6+', 'Projects'], ['1K+', 'Users'], ['2+', 'Years']].map(([num, label]) => (
+                <div key={label}>
+                  <p className="text-xl sm:text-2xl font-bold text-white">{num}</p>
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">{label}</p>
+                </div>
+              ))}
+            </motion.div>
+          </div>
+
+          {/* Right — Tech stack card */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 30 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ delay: 0.7, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full lg:max-w-[420px]"
+          >
+            <div className="glass-premium rounded-3xl p-6 sm:p-8">
+              <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Core Stack</h3>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { name: 'React.js', icon: Monitor, color: '#61DAFB' },
+                  { name: 'Node.js', icon: Terminal, color: '#68A063' },
+                  { name: 'Spring Boot', icon: Cpu, color: '#6DB33F' },
+                  { name: 'MongoDB', icon: Database, color: '#00ED64' },
+                  { name: 'MySQL', icon: Layers, color: '#4479A1' },
+                  { name: 'Agentic AI', icon: BrainCircuit, color: '#8b5cf6' },
+                  { name: 'AWS / Firebase', icon: Cloud, color: '#FF9900' },
+                  { name: 'DevOps', icon: Globe2, color: '#00f5d4' },
+                ].map((tech) => (
+                  <div key={tech.name} className="group flex items-center gap-2.5 rounded-xl border border-white/6 bg-white/[0.03] px-3 py-2.5 transition-all duration-300 hover:bg-white/[0.06] hover:border-white/12">
+                    <tech.icon className="w-4 h-4 shrink-0 transition-colors" style={{ color: tech.color }} />
+                    <span className="text-xs font-semibold text-slate-300 group-hover:text-white transition-colors">{tech.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </motion.div>
+
+      {/* Scroll indicator */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.2, duration: 0.8 }}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 hidden sm:flex flex-col items-center gap-1"
+      >
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Scroll</span>
+        <motion.div animate={{ y: [0, 6, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}>
+          <ChevronDown className="w-4 h-4 text-white/30" />
+        </motion.div>
+      </motion.div>
     </section>
   );
 }
 
-function App() {
+/* ═══════════════════════════════════════════════════════════════
+   PROJECT CARD
+   ═══════════════════════════════════════════════════════════════ */
+function ProjectCard({ project, index }) {
+  const [ref, inView] = useMotionInView();
+  const isEven = index % 2 === 1;
+  const num = String(index + 1).padStart(2, '0');
+
+  return (
+    <motion.div
+      ref={ref}
+      initial="hidden"
+      animate={inView ? 'visible' : 'hidden'}
+      variants={scaleIn}
+      custom={0}
+    >
+      <div className="project-card glass border-glow rounded-[2rem] p-1">
+        <article className="relative rounded-[1.85rem] bg-[#030712]/40 overflow-hidden">
+          {/* Header */}
+          <div className="flex items-start justify-between px-5 pt-5 sm:px-7 sm:pt-7">
+            <div className="flex items-center gap-4">
+              <span className="project-number">{num}</span>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-slate-500">{project.label}</p>
+                <h3 className="mt-1 font-display text-2xl font-extrabold text-white sm:text-3xl md:text-4xl">{project.name}</h3>
+              </div>
+            </div>
+            <span className={`mt-2 hidden sm:inline-flex rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] ${project.badge === 'Production' ? 'badge-production' : 'badge-client'}`}>
+              {project.badge === 'Production' ? '⚡ Production' : '🎯 Client'}
+            </span>
+          </div>
+
+          {/* Body */}
+          <div className={`grid gap-6 p-5 sm:p-7 lg:grid-cols-2 ${isEven ? 'lg:[direction:rtl]' : ''}`}>
+            {/* Image + Impact */}
+            <div className={isEven ? 'lg:[direction:ltr]' : ''}>
+              <div className="project-img-wrap border border-white/8 h-52 sm:h-60 lg:h-64">
+                <img src={project.image} alt={project.imageAlt} loading="lazy" />
+                <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-[#030712]/80 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur">
+                  {project.badge === 'Production' ? 'Production' : 'Client delivery'}
+                </span>
+              </div>
+              <p className="mt-4 text-sm leading-7 text-slate-400">{project.impact}</p>
+
+              {/* Metrics */}
+              {project.metrics && (
+                <div className="mt-4 flex gap-4">
+                  {Object.entries(project.metrics).map(([key, val]) => (
+                    <div key={key} className="rounded-lg border border-white/6 bg-white/[0.03] px-3 py-2 text-center">
+                      <p className="text-sm font-bold text-white">{val}</p>
+                      <p className="text-[10px] uppercase tracking-wider text-slate-500">{key}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-5">
+                <a href={project.href} target="_blank" rel="noreferrer" className="inline-flex items-center rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#030712] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#00f5d4] hover:shadow-[0_0_30px_rgba(0,245,212,0.15)]">
+                  Visit Live <ArrowUpRight className="ml-1.5" size={15} />
+                </a>
+              </div>
+              <TechnologyVisual variant={project.visual} />
+            </div>
+
+            {/* Tech + Points */}
+            <div className={isEven ? 'lg:[direction:ltr]' : ''}>
+              <div className="flex flex-wrap gap-2">
+                {project.stack.map((s) => (
+                  <span key={s} className="tech-pill rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-violet-200">{s}</span>
+                ))}
+              </div>
+              <div className="mt-6 grid gap-4">
+                {project.points.map((point, i) => (
+                  <div key={i} className="eng-point rounded-xl bg-white/[0.02] p-4">
+                    <div className="flex items-start gap-3">
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#00f5d4]/8 font-mono text-[10px] font-bold text-[#00f5d4]">{String(i+1).padStart(2,'0')}</span>
+                      <p className="text-sm leading-7 text-slate-400">{point}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </motion.div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════════════════════════ */
+function PremiumFooter() {
+  const groups = [
+    { title: 'Navigation', links: NAV_ITEMS.map(n => ({ label: n, href: `#${n.toLowerCase()}` })) },
+    { title: 'Projects', links: PROJECTS.map(p => ({ label: p.name, href: p.href, ext: true })) },
+    { title: 'Connect', links: [
+      { label: 'Email', href: 'mailto:bablu.dangi9788@gmail.com' },
+      { label: 'Phone', href: 'tel:+916266007182' },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/', ext: true },
+      { label: 'GitHub', href: 'https://github.com/', ext: true },
+    ]},
+  ];
+
+  return (
+    <footer className="relative border-t border-white/6 footer-bg">
+      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 md:px-8">
+        <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+          <div>
+            <a href="#top" className="group flex items-center gap-3">
+              <span className="grid size-10 place-items-center rounded-2xl bg-white text-[#030712] shadow-[0_0_30px_rgba(0,245,212,0.12)] transition-transform group-hover:-rotate-6"><Code2 size={18} strokeWidth={2.5} /></span>
+              <span className="font-display text-lg font-bold text-white">Bablu Dangi</span>
+            </a>
+            <p className="mt-4 max-w-xs text-sm leading-7 text-slate-500">Full-stack engineer building production-grade platforms with MERN, Spring Boot, Agentic AI, and modern DevOps.</p>
+            <div className="mt-6 flex gap-3">
+              {[
+                { href: 'mailto:bablu.dangi9788@gmail.com', icon: Mail, label: 'Email' },
+                { href: 'tel:+916266007182', icon: Phone, label: 'Phone' },
+                { href: 'https://www.linkedin.com/', icon: LinkedinIcon, label: 'LinkedIn', ext: true },
+                { href: 'https://github.com/', icon: GithubIcon, label: 'GitHub', ext: true },
+              ].map((s) => (
+                <a key={s.label} href={s.href} target={s.ext ? '_blank' : undefined} rel={s.ext ? 'noreferrer' : undefined} className="grid size-10 place-items-center rounded-xl border border-white/8 bg-white/[0.03] text-slate-500 transition-all duration-300 hover:border-[#00f5d4]/30 hover:bg-[#00f5d4]/8 hover:text-[#00f5d4]" aria-label={s.label}>
+                  <s.icon size={15} />
+                </a>
+              ))}
+            </div>
+          </div>
+          {groups.map((g) => (
+            <div key={g.title}>
+              <h4 className="mb-4 text-[11px] font-bold uppercase tracking-[0.25em] text-[#00f5d4]">{g.title}</h4>
+              <ul className="grid gap-2.5">
+                {g.links.map((l) => (
+                  <li key={l.label}><a href={l.href} target={l.ext ? '_blank' : undefined} rel={l.ext ? 'noreferrer' : undefined} className="footer-link text-sm font-medium">{l.label}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="mt-14 h-px bg-gradient-to-r from-transparent via-white/8 to-transparent" />
+        <div className="mt-6 flex flex-col items-center justify-between gap-3 sm:flex-row">
+          <p className="text-xs text-slate-600">© {new Date().getFullYear()} Bablu Dangi. All rights reserved.</p>
+          <p className="flex items-center gap-1.5 text-xs text-slate-600">Built with <Heart size={11} className="text-rose-400" /> using React, Framer Motion, Tailwind & Vite</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MAIN APP
+   ═══════════════════════════════════════════════════════════════ */
+export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [navScrolled, setNavScrolled] = useState(false);
 
-  // Navbar background on scroll
+  // Lenis smooth scroll
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+    return () => lenis.destroy();
+  }, []);
+
+  // Navbar scroll effect
   useEffect(() => {
     let ticking = false;
     const onScroll = () => {
       if (!ticking) {
-        window.requestAnimationFrame(() => {
-          setNavScrolled(window.scrollY > 32);
-          ticking = false;
-        });
+        requestAnimationFrame(() => { setNavScrolled(window.scrollY > 40); ticking = false; });
         ticking = true;
       }
     };
@@ -313,278 +760,298 @@ function App() {
   }, []);
 
   return (
-    <main className="relative isolate min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top_left,rgba(0,245,212,.15),transparent_30%),radial-gradient(circle_at_75%_10%,rgba(139,92,246,.18),transparent_32%),linear-gradient(135deg,rgba(7,17,31,.70)_0%,rgba(10,16,32,.74)_45%,rgba(17,24,39,.78)_100%)] text-slate-100">
-      <WaterAmbience />
-      <div className="pointer-events-none fixed inset-0 -z-10 bg-grid bg-[length:42px_42px] opacity-25 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
+    <div className="relative isolate min-h-screen bg-[#030712] text-slate-100">
+      <AnimatedBackground />
 
-      {/* ===== NAVBAR ===== */}
-      <header className={`fixed left-0 right-0 top-0 z-50 border-b border-white/10 bg-ink/70 backdrop-blur-xl transition-all duration-500 ${navScrolled ? 'navbar-scrolled' : ''}`}>
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-5 sm:py-4 md:px-8">
-          <a href="#top" className="group flex items-center gap-3" aria-label="Bablu Dangi home">
-            <span className="grid size-9 place-items-center rounded-2xl bg-white text-ink shadow-glow transition-transform duration-300 group-hover:-rotate-6 sm:size-10"><Code2 size={20} strokeWidth={2.5} /></span>
-            <span className="hidden font-display text-lg font-bold text-white sm:block">Bablu Dangi</span>
-          </a>
-
-          <div className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1 md:flex">
-            {navItems.map((item) => (
-              <a key={item} href={`#${item.toLowerCase()}`} className="rounded-full px-4 py-2 text-sm font-semibold text-slate-300 transition-all duration-300 hover:bg-white/10 hover:text-white">
-                {item}
-              </a>
-            ))}
-          </div>
-
-          <a href="mailto:bablu.dangi9788@gmail.com" className="hidden rounded-full bg-cyber px-5 py-2.5 text-sm font-black text-ink shadow-glow transition-all duration-300 hover:-translate-y-0.5 hover:bg-white md:inline-flex">
-            Hire Me
-          </a>
-
-          <button
-            type="button"
-            onClick={() => setMenuOpen((value) => !value)}
-            className="rounded-2xl border border-white/10 bg-white/10 px-3 py-2 text-sm font-bold text-white md:hidden"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-          >
-            Menu
-          </button>
-        </nav>
-        {menuOpen ? (
-          <div id="mobile-menu" className="mx-4 mb-4 grid gap-1 rounded-3xl border border-white/10 bg-panel/95 p-3 backdrop-blur-xl md:hidden sm:mx-5">
-            {navItems.map((item) => (
-              <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setMenuOpen(false)} className="rounded-2xl px-4 py-3 font-semibold text-slate-200 transition-colors duration-200 hover:bg-white/10">
-                {item}
-              </a>
-            ))}
-            <a href="mailto:bablu.dangi9788@gmail.com" className="mt-1 rounded-2xl bg-cyber px-4 py-3 text-center font-bold text-ink">
-              Hire Me
+      <div className="relative z-10">
+        {/* ─── NAVBAR ─── */}
+        <header className={`fixed left-0 right-0 top-0 z-50 border-b border-white/6 bg-[#030712]/60 backdrop-blur-2xl transition-all duration-500 ${navScrolled ? 'navbar-scrolled' : ''}`}>
+          <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-5 sm:py-4 md:px-8">
+            <a href="#top" className="group flex items-center gap-3" aria-label="Bablu Dangi">
+              <span className="grid size-9 sm:size-10 place-items-center rounded-2xl bg-white text-[#030712] shadow-[0_0_25px_rgba(0,245,212,0.12)] transition-transform group-hover:-rotate-6"><Code2 size={18} strokeWidth={2.5} /></span>
+              <span className="hidden sm:block font-display text-lg font-bold text-white">Bablu Dangi</span>
             </a>
-          </div>
-        ) : null}
-      </header>
-
-      {/* ===== HERO ===== */}
-      <div id="top">
-        <HeroSection />
-      </div>
-
-      {/* ===== SKILL MARQUEE STRIP ===== */}
-      <div className="border-y border-white/10 bg-white/[0.03] py-4">
-        <div className="flex overflow-hidden whitespace-nowrap">
-          <div className="skill-marquee flex min-w-max gap-3 pr-3">
-            {[...skills, ...skills].map((skill, index) => (
-              <span key={`${skill}-${index}`} className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-bold text-slate-300">
-                {skill}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ===== ABOUT ===== */}
-      <RevealSection id="about" className="mx-auto max-w-7xl px-4 py-20 sm:px-5 sm:py-24 md:px-8">
-        <SectionLabel
-          eyebrow="About"
-          title="I turn messy requirements into calm, useful products."
-          copy="The goal is not just shipping code. It is making the experience feel simple while the architecture does the difficult work underneath."
-        />
-        <div className="grid gap-5 lg:grid-cols-[1.1fr_.9fr]">
-          <MagneticCard className="about-stage glass min-h-[510px] p-6 md:p-9 reveal-child">
-            <div className="relative z-10 flex h-full flex-col">
-              <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-2xl border border-cyber/30 bg-cyber/10 text-cyber"><GitBranch size={19} /></span>
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-cyber">Engineering workflow</p>
-              </div>
-              <h3 className="mt-8 max-w-xl font-display text-3xl font-bold leading-tight text-white md:text-4xl">From first signal to a system people can depend on.</h3>
-              <p className="mt-5 max-w-lg leading-7 text-slate-300">I work across the full product surface: clarify the problem, model the data, build the interface, then take ownership of deployment and the real-world details after launch.</p>
-
-              <div className="mt-8 grid gap-3 sm:grid-cols-3">
-                {[
-                  [ScanSearch, '01', 'Understand', 'Users, rules, data, constraints'],
-                  [Code2, '02', 'Build', 'Interfaces, APIs, integrations'],
-                  [Rocket, '03', 'Operate', 'Deploy, observe, iterate'],
-                ].map(([Icon, number, title, copy]) => (
-                  <div key={number} className="rounded-2xl border border-white/10 bg-ink/45 p-4 backdrop-blur">
-                    <div className="flex items-center justify-between text-cyber"><Icon size={19} /><span className="font-mono text-[10px] font-bold">{number}</span></div>
-                    <p className="mt-5 font-display text-lg font-bold text-white">{title}</p>
-                    <p className="mt-2 text-sm leading-6 text-slate-400">{copy}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-auto flex flex-wrap items-center gap-3 pt-10">
-                <span className="rounded-full border border-white/15 bg-white/10 px-4 py-2 font-mono text-[11px] font-bold text-slate-200">MERN</span>
-                <span className="rounded-full border border-white/15 bg-white/10 px-4 py-2 font-mono text-[11px] font-bold text-slate-200">SPRING BOOT</span>
-                <span className="rounded-full border border-white/15 bg-white/10 px-4 py-2 font-mono text-[11px] font-bold text-slate-200">AGENTIC AI</span>
-                <span className="rounded-full border border-white/15 bg-white/10 px-4 py-2 font-mono text-[11px] font-bold text-slate-200">DEVOPS</span>
-              </div>
-            </div>
-            <div className="about-grid pointer-events-none absolute -right-24 -top-16 size-80 rounded-full border border-cyber/20" />
-            <div className="about-grid pointer-events-none absolute -right-6 -top-2 size-52 rounded-full border border-violet/25" />
-            <span className="pointer-events-none absolute right-12 top-24 size-3 rounded-full bg-cyber shadow-[0_0_30px_#00f5d4]" />
-            <span className="pointer-events-none absolute right-32 top-44 size-2 rounded-full bg-violet shadow-[0_0_24px_#8b5cf6]" />
-          </MagneticCard>
-
-          <div className="grid gap-5">
-          {[
-            [ServerCog, 'Production Ownership', 'Solo-architected and deployed a live EdTech platform with payments, authentication, video CDN, and assessments.'],
-            [Database, 'Government-Grade Data', 'Built NISWA for ICAR-CIWA with relational data, 300+ APIs, AWS S3 storage, and stakeholder-driven compliance.'],
-            [BrainCircuit, 'AI Search Layer', 'Designed Agentic AI and RAG-based natural language querying over agricultural datasets and policy documents.'],
-          ].map(([Icon, title, copy], index) => (
-            <MagneticCard key={title} className={`glass flex-1 p-5 transition-all duration-300 hover:-translate-y-1 md:p-6 reveal-child`}>
-              <div className="relative flex h-full gap-5">
-                <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-cyber/15 text-cyber ring-1 ring-cyber/30"><Icon size={22} /></div>
-                <div>
-                  <h3 className="font-display text-xl font-bold text-white md:text-2xl">{title}</h3>
-                  <p className="mt-2 leading-7 text-slate-300">{copy}</p>
-                </div>
-              </div>
-            </MagneticCard>
-          ))}
-          </div>
-        </div>
-      </RevealSection>
-
-      {/* ===== SKILLS ===== */}
-      <RevealSection id="skills" className="mx-auto max-w-7xl px-4 py-20 sm:px-5 sm:py-24 md:px-8">
-        <SectionLabel eyebrow="Skills" title="Technical stack shaped by deployed work." />
-        <div className="grid gap-5 lg:grid-cols-3">
-          {skillGroups.map((group, index) => (
-            <MagneticCard key={group.title} className={`glass p-6 reveal-child`}>
-              <h3 className="font-display text-2xl font-bold text-white">{group.title}</h3>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {group.items.map((item) => (
-                  <span key={item} className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-slate-300">
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </MagneticCard>
-          ))}
-        </div>
-      </RevealSection>
-
-      {/* ===== PROJECTS ===== */}
-      <RevealSection id="projects" className="mx-auto max-w-7xl px-4 py-20 sm:px-5 sm:py-24 md:px-8">
-        <SectionLabel
-          eyebrow="Projects"
-          title="Flagship builds with real users and production constraints."
-          copy="Each project focuses on architecture, delivery, security, data, and practical business value."
-        />
-        <div className="grid gap-6">
-          {projects.map((project, index) => (
-            <MagneticCard key={project.name} className={`glass p-5 md:p-7 reveal-child`}>
-              <article className="relative grid gap-8 rounded-[1.6rem] border border-white/10 bg-black/20 p-5 sm:p-6 lg:grid-cols-[0.75fr_1.25fr]">
-                <div>
-                  <p className="text-sm font-black uppercase tracking-[0.28em] text-cyber">0{index + 1} / {project.label}</p>
-                  <h3 className="mt-4 font-display text-3xl font-black text-white md:text-5xl">{project.name}</h3>
-                  <div className="project-photo relative mt-5 overflow-hidden rounded-2xl border border-white/10">
-                    <img src={project.image} alt={project.imageAlt} loading="lazy" className="h-48 w-full object-cover" />
-                    <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(0,245,212,.20),transparent_55%,rgba(139,92,246,.24))]" />
-                    <span className="absolute bottom-3 left-3 rounded-full border border-white/20 bg-ink/75 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur">Production case study</span>
-                  </div>
-                  <p className="mt-4 leading-7 text-slate-300">{project.impact}</p>
-                  <a href={project.href} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center rounded-full bg-white px-5 py-3 text-sm font-black text-ink transition-all duration-300 hover:-translate-y-1 hover:bg-cyber">
-                    Visit Live Site <ArrowUpRight className="ml-2" size={17} />
-                  </a>
-                  <TechnologyVisual variant={project.visual} />
-                </div>
-                <div>
-                  <div className="flex flex-wrap gap-2">
-                    {project.stack.map((item) => (
-                      <span key={item} className="rounded-full border border-violet/25 bg-violet/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-violet-100">
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="mt-6 grid gap-3">
-                    {project.points.map((point) => (
-                      <p key={point} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 leading-7 text-slate-300">
-                        {point}
-                      </p>
-                    ))}
-                  </div>
-                </div>
-              </article>
-            </MagneticCard>
-          ))}
-        </div>
-      </RevealSection>
-
-      {/* ===== EXPERIENCE ===== */}
-      <RevealSection id="experience" className="mx-auto max-w-7xl px-4 py-20 sm:px-5 sm:py-24 md:px-8">
-        <SectionLabel eyebrow="Experience" title="Career timeline." />
-        <div className="grid gap-6 lg:grid-cols-[1fr_.62fr]">
-          <div className="relative grid gap-5">
-            {experiences.map((item, index) => (
-              <MagneticCard key={`${item.company}-${item.period}`} className={`glass p-6 reveal-child`}>
-                <div className="relative">
-                  <div className="flex flex-col justify-between gap-3 md:flex-row md:items-start">
-                    <div>
-                      <h3 className="font-display text-xl font-bold text-white sm:text-2xl">{item.role}</h3>
-                      <p className="mt-1 font-semibold text-cyber">{item.company}</p>
-                    </div>
-                    <div className="text-left md:text-right">
-                      <p className="text-sm font-bold text-white">{item.period}</p>
-                      <p className="text-sm text-slate-400">{item.location}</p>
-                    </div>
-                  </div>
-                  <div className="mt-5 grid gap-3">
-                    {item.details.map((detail) => (
-                      <p key={detail} className="leading-7 text-slate-300">{detail}</p>
-                    ))}
-                  </div>
-                </div>
-              </MagneticCard>
-            ))}
-          </div>
-          <MagneticCard className="glass p-6 reveal-child">
-            <h3 className="font-display text-2xl font-bold text-white">Education</h3>
-            <div className="mt-6 grid gap-4">
-              {education.map((item) => (
-                <p key={item} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 leading-7 text-slate-300">{item}</p>
+            <div className="hidden md:flex items-center gap-1 rounded-full border border-white/8 bg-white/[0.04] p-1">
+              {NAV_ITEMS.map((item) => (
+                <a key={item} href={`#${item.toLowerCase()}`} className="rounded-full px-4 py-2 text-sm font-semibold text-slate-400 transition-all hover:bg-white/8 hover:text-white">{item}</a>
               ))}
             </div>
-          </MagneticCard>
-        </div>
-      </RevealSection>
+            <a href="mailto:bablu.dangi9788@gmail.com" className="hidden md:inline-flex rounded-full bg-[#00f5d4] px-5 py-2.5 text-sm font-black text-[#030712] shadow-[0_0_25px_rgba(0,245,212,0.12)] transition-all hover:-translate-y-0.5 hover:bg-white">Hire Me</a>
+            <button onClick={() => setMenuOpen(v => !v)} className="md:hidden rounded-xl border border-white/10 bg-white/8 px-3 py-2 text-sm font-bold text-white" aria-expanded={menuOpen}>
+              {menuOpen ? <X size={18} /> : 'Menu'}
+            </button>
+          </nav>
+          <AnimatePresence>
+            {menuOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden md:hidden"
+              >
+                <div className="mx-4 mb-4 grid gap-1 rounded-2xl border border-white/8 bg-[#0a0f1e]/95 p-3 backdrop-blur-2xl">
+                  {NAV_ITEMS.map((item) => (
+                    <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setMenuOpen(false)} className="rounded-xl px-4 py-3 font-semibold text-slate-300 hover:bg-white/8">{item}</a>
+                  ))}
+                  <a href="mailto:bablu.dangi9788@gmail.com" className="mt-1 rounded-xl bg-[#00f5d4] px-4 py-3 text-center font-bold text-[#030712]">Hire Me</a>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </header>
 
-      {/* ===== CONTACT ===== */}
-      <RevealSection id="contact" className="mx-auto max-w-7xl px-4 py-20 sm:px-5 sm:py-24 md:px-8">
-        <div className="glass overflow-hidden rounded-[2rem] p-5 sm:p-6 md:p-10">
-          <div className="grid gap-10 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.35em] text-cyber">Contact</p>
-              <h2 className="mt-4 font-display text-3xl font-black tracking-tight text-white sm:text-4xl md:text-6xl">Let us build something production-ready.</h2>
-              <p className="mt-5 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
-                Available for full-stack engineering roles and projects involving MERN, Java/Spring Boot, AI search, dashboards, ERP, EdTech, APIs, and DevOps.
-              </p>
-            </div>
-            <div className="grid gap-3">
-              <a href="mailto:bablu.dangi9788@gmail.com" className="rounded-3xl border border-white/10 bg-white/10 p-5 transition-all duration-300 hover:border-cyber/50 hover:bg-cyber/10">
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-400">Email</p>
-                <p className="mt-2 font-display text-lg font-bold text-white sm:text-xl break-all">bablu.dangi9788@gmail.com</p>
-              </a>
-              <a href="tel:+916266007182" className="rounded-3xl border border-white/10 bg-white/10 p-5 transition-all duration-300 hover:border-cyber/50 hover:bg-cyber/10">
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-400">Phone</p>
-                <p className="mt-2 font-display text-xl font-bold text-white">+91 6266007182</p>
-              </a>
-              <div className="grid grid-cols-2 gap-3">
-                <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" className="rounded-3xl border border-white/10 bg-white/10 p-5 text-center font-bold text-white transition-all duration-300 hover:border-violet/50 hover:bg-violet/10">
-                  LinkedIn
-                </a>
-                <a href="https://github.com/" target="_blank" rel="noreferrer" className="rounded-3xl border border-white/10 bg-white/10 p-5 text-center font-bold text-white transition-all duration-300 hover:border-violet/50 hover:bg-violet/10">
-                  GitHub
-                </a>
-              </div>
+        {/* ─── HERO ─── */}
+        <HeroSection />
+
+        {/* ─── SKILL MARQUEE ─── */}
+        <div className="relative z-10 border-y border-white/6 bg-white/[0.02] py-4 overflow-hidden">
+          <div className="flex whitespace-nowrap">
+            <div className="skill-marquee flex min-w-max gap-3 pr-3">
+              {[...SKILLS_MARQUEE, ...SKILLS_MARQUEE].map((s, i) => (
+                <span key={`${s}-${i}`} className="rounded-full border border-white/8 bg-white/[0.03] px-4 py-2 text-sm font-semibold text-slate-400">{s}</span>
+              ))}
             </div>
           </div>
         </div>
-      </RevealSection>
 
-      <footer className="border-t border-white/10 px-5 py-8 text-center text-sm text-slate-400">
-        <p>Designed and built with Vite, React, Tailwind CSS, and Three.js for Bablu Dangi.</p>
-      </footer>
-    </main>
+        {/* ─── ABOUT ─── */}
+        <section id="about" className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-5 md:px-8">
+          <SectionHeading
+            eyebrow="About"
+            title="I turn messy requirements into calm, useful products."
+            description="The goal is not just shipping code — it's making the experience feel simple while the architecture does the difficult work underneath. I work across the full product surface from design to deployment."
+          />
+
+          {(() => {
+            const [ref, inView] = useMotionInView();
+            return (
+              <motion.div ref={ref} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={stagger} className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+                {/* Main card */}
+                <motion.div variants={scaleIn} className="glass border-glow about-card-bg rounded-[2rem] p-6 md:p-9 min-h-[520px] flex flex-col relative overflow-hidden">
+                  <div className="flex items-center gap-3">
+                    <span className="grid size-10 place-items-center rounded-xl border border-[#00f5d4]/25 bg-[#00f5d4]/8 text-[#00f5d4]"><GitBranch size={18} /></span>
+                    <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#00f5d4]">Engineering Workflow</p>
+                  </div>
+                  <h3 className="mt-7 max-w-xl font-display text-3xl md:text-4xl font-bold leading-tight text-white">From first signal to a system people can depend on.</h3>
+                  <p className="mt-5 max-w-lg leading-7 text-slate-400">I work across the full product surface: clarify the problem, model the data, build the interface, then take ownership of deployment, monitoring, and the real-world details that emerge after launch.</p>
+
+                  <div className="mt-8 grid gap-3 sm:grid-cols-3">
+                    {[
+                      [ScanSearch, '01', 'Understand', 'Users, rules, data, edge-cases, constraints, existing systems'],
+                      [Code2, '02', 'Build', 'Interfaces, APIs, integrations, tests, accessibility'],
+                      [Rocket, '03', 'Operate', 'Deploy, monitor, iterate, scale, document'],
+                    ].map(([Icon, num, title, desc]) => (
+                      <div key={num} className="rounded-xl border border-white/8 bg-[#030712]/50 p-4 backdrop-blur transition-all duration-300 hover:border-[#00f5d4]/20 hover:bg-[#00f5d4]/[0.03]">
+                        <div className="flex items-center justify-between text-[#00f5d4]"><Icon size={18} /><span className="font-mono text-[10px] font-bold">{num}</span></div>
+                        <p className="mt-4 font-display text-lg font-bold text-white">{title}</p>
+                        <p className="mt-2 text-sm leading-6 text-slate-500">{desc}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-10">
+                    {['MERN', 'SPRING BOOT', 'AGENTIC AI', 'DEVOPS', 'RAG', 'CLOUD'].map((t) => (
+                      <span key={t} className="rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-1.5 font-mono text-[10px] font-bold text-slate-300">{t}</span>
+                    ))}
+                  </div>
+                </motion.div>
+
+                {/* Side cards */}
+                <div className="grid gap-5">
+                  {[
+                    [ServerCog, 'Production Ownership', 'Solo-architected and deployed a live EdTech platform with payments, authentication, video CDN, and assessments — from idea to production in weeks.'],
+                    [Database, 'Government-Grade Data', 'Built NISWA for ICAR-CIWA: relational data engine with 300+ REST APIs, AWS S3 storage, Firebase auth, and government-compliance data handling.'],
+                    [BrainCircuit, 'AI Search Layer', 'Designed Agentic AI and RAG-based natural language querying over agricultural datasets, policy documents, and research databases using vector embeddings.'],
+                  ].map(([Icon, title, desc], idx) => (
+                    <motion.div key={title} variants={fadeUp} custom={idx + 1} className="glass border-glow rounded-[1.5rem] p-5 md:p-6 transition-all duration-300 hover:-translate-y-1">
+                      <div className="flex gap-4">
+                        <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#00f5d4]/8 text-[#00f5d4] ring-1 ring-[#00f5d4]/20"><Icon size={20} /></div>
+                        <div>
+                          <h3 className="font-display text-xl font-bold text-white">{title}</h3>
+                          <p className="mt-2 text-sm leading-7 text-slate-400">{desc}</p>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+            );
+          })()}
+        </section>
+
+        <SectionDivider />
+
+        {/* ─── SKILLS ─── */}
+        <section id="skills" className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-5 md:px-8">
+          <SectionHeading
+            eyebrow="Skills"
+            title="Technical stack shaped by deployed work."
+            description="Every tool in this stack was chosen because it solved a real problem in a production system — not because it was trendy."
+          />
+          {(() => {
+            const [ref, inView] = useMotionInView();
+            return (
+              <motion.div ref={ref} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={stagger} className="grid gap-5 lg:grid-cols-3">
+                {SKILL_GROUPS.map((g, idx) => (
+                  <motion.div key={g.title} variants={scaleIn} custom={idx} className="glass border-glow rounded-[1.5rem] p-6 transition-all duration-300 hover:-translate-y-1">
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="grid size-10 place-items-center rounded-xl ring-1" style={{ background: `${g.accent}10`, color: g.accent, ringColor: `${g.accent}25` }}><g.icon size={18} /></div>
+                      <h3 className="font-display text-xl font-bold text-white">{g.title}</h3>
+                    </div>
+                    <p className="mt-2 text-sm leading-6 text-slate-500">{g.description}</p>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {g.items.map((item) => (
+                        <span key={item} className="rounded-full border border-white/8 bg-white/[0.04] px-3 py-1.5 text-sm font-semibold text-slate-300 transition-all duration-300 hover:border-white/15 hover:bg-white/8 hover:text-white">{item}</span>
+                      ))}
+                    </div>
+                  </motion.div>
+                ))}
+              </motion.div>
+            );
+          })()}
+        </section>
+
+        <SectionDivider />
+
+        {/* ─── PROJECTS ─── */}
+        <section id="projects" className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-5 md:px-8">
+          <SectionHeading
+            eyebrow="Projects"
+            title="Flagship builds with real users and production constraints."
+            description="Each project focuses on architecture, delivery, security, data, and practical business value. These aren't demos — they're live systems people depend on."
+          />
+
+          {/* Stats bar */}
+          {(() => {
+            const [ref, inView] = useMotionInView();
+            return (
+              <motion.div ref={ref} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={stagger} className="mb-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {STATS.map((s, i) => (
+                  <motion.div key={s.label} variants={scaleIn} custom={i} className="glass border-glow rounded-2xl p-5 text-center transition-all duration-300 hover:-translate-y-1">
+                    <s.icon className="mx-auto mb-2 text-[#00f5d4]" size={20} />
+                    <p className="stat-number text-2xl sm:text-3xl font-extrabold">{s.value}</p>
+                    <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">{s.label}</p>
+                  </motion.div>
+                ))}
+              </motion.div>
+            );
+          })()}
+
+          <div className="grid gap-8">
+            {PROJECTS.map((p, i) => <ProjectCard key={p.name} project={p} index={i} />)}
+          </div>
+        </section>
+
+        <SectionDivider />
+
+        {/* ─── EXPERIENCE ─── */}
+        <section id="experience" className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-5 md:px-8">
+          <SectionHeading
+            eyebrow="Experience"
+            title="Career timeline — building production systems."
+            description="From trainee to associate engineer — each role taught me something about shipping reliable software at scale."
+          />
+
+          {(() => {
+            const [ref, inView] = useMotionInView();
+            return (
+              <motion.div ref={ref} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={stagger} className="grid gap-6 lg:grid-cols-[1fr_0.55fr]">
+                {/* Timeline */}
+                <div className="relative">
+                  <div className="timeline-line hidden md:block" />
+                  <div className="grid gap-5">
+                    {EXPERIENCES.map((exp, idx) => (
+                      <motion.div key={exp.company} variants={fadeUp} custom={idx} className="relative pl-0 md:pl-14">
+                        <div className="timeline-dot hidden md:block" style={exp.current ? { borderColor: '#00f5d4', boxShadow: '0 0 16px rgba(0,245,212,0.4)' } : {}} />
+                        <div className="glass border-glow rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1">
+                          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <h3 className="font-display text-xl font-bold text-white">{exp.role}</h3>
+                                {exp.current && <span className="rounded-full bg-[#00f5d4]/10 border border-[#00f5d4]/25 px-2 py-0.5 text-[10px] font-bold uppercase text-[#00f5d4]">Current</span>}
+                              </div>
+                              <p className="mt-1 font-semibold text-[#00f5d4]">{exp.company}</p>
+                            </div>
+                            <div className="text-left sm:text-right shrink-0">
+                              <p className="text-sm font-bold text-white">{exp.period}</p>
+                              <p className="text-sm text-slate-500">{exp.location}</p>
+                            </div>
+                          </div>
+                          <div className="mt-4 grid gap-2.5">
+                            {exp.details.map((d, i) => (
+                              <p key={i} className="text-sm leading-7 text-slate-400 pl-4 border-l border-white/8">{d}</p>
+                            ))}
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Education */}
+                <motion.div variants={fadeUp} custom={3} className="glass border-glow rounded-2xl p-6 h-fit">
+                  <h3 className="font-display text-2xl font-bold text-white mb-6">Education</h3>
+                  <div className="grid gap-4">
+                    {EDUCATION.map((e) => (
+                      <div key={e.degree} className="flex gap-3 items-start rounded-xl border border-white/6 bg-white/[0.02] p-4 transition-all hover:border-white/12 hover:bg-white/[0.04]">
+                        <e.icon className="shrink-0 mt-0.5 text-[#00f5d4]" size={18} />
+                        <div>
+                          <p className="text-sm font-bold text-white">{e.degree}</p>
+                          <p className="mt-1 text-xs text-slate-500">{e.institution}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              </motion.div>
+            );
+          })()}
+        </section>
+
+        <SectionDivider />
+
+        {/* ─── CONTACT ─── */}
+        <section id="contact" className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-5 md:px-8">
+          {(() => {
+            const [ref, inView] = useMotionInView();
+            return (
+              <motion.div ref={ref} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={scaleIn}>
+                <div className="glass-premium border-glow rounded-[2rem] overflow-hidden p-6 sm:p-8 md:p-12">
+                  <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-[0.35em] text-[#00f5d4]">Get in Touch</p>
+                      <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white">Let's build something production-ready.</h2>
+                      <p className="mt-5 max-w-xl text-base leading-8 text-slate-400 md:text-lg">Available for full-stack engineering roles and projects involving MERN, Spring Boot, AI search, dashboards, ERP, EdTech, APIs, and DevOps deployment.</p>
+                      <div className="mt-8 flex flex-wrap gap-3">
+                        {['Full-Time Roles', 'Freelance Projects', 'Contract Work', 'Consulting'].map((t) => (
+                          <span key={t} className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-slate-300">{t}</span>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="grid gap-3">
+                      <a href="mailto:bablu.dangi9788@gmail.com" className="group rounded-2xl border border-white/8 bg-white/[0.04] p-5 transition-all duration-300 hover:border-[#00f5d4]/40 hover:bg-[#00f5d4]/5">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Email</p>
+                        <p className="mt-2 font-display text-lg font-bold text-white break-all group-hover:text-[#00f5d4] transition-colors">bablu.dangi9788@gmail.com</p>
+                      </a>
+                      <a href="tel:+916266007182" className="group rounded-2xl border border-white/8 bg-white/[0.04] p-5 transition-all duration-300 hover:border-[#00f5d4]/40 hover:bg-[#00f5d4]/5">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Phone</p>
+                        <p className="mt-2 font-display text-xl font-bold text-white group-hover:text-[#00f5d4] transition-colors">+91 6266 007 182</p>
+                      </a>
+                      <div className="grid grid-cols-2 gap-3">
+                        <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" className="rounded-2xl border border-white/8 bg-white/[0.04] p-5 text-center font-bold text-white transition-all duration-300 hover:border-[#8b5cf6]/40 hover:bg-[#8b5cf6]/8 hover:text-[#8b5cf6]">LinkedIn</a>
+                        <a href="https://github.com/" target="_blank" rel="noreferrer" className="rounded-2xl border border-white/8 bg-white/[0.04] p-5 text-center font-bold text-white transition-all duration-300 hover:border-[#8b5cf6]/40 hover:bg-[#8b5cf6]/8 hover:text-[#8b5cf6]">GitHub</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })()}
+        </section>
+
+        {/* ─── FOOTER ─── */}
+        <PremiumFooter />
+      </div>
+    </div>
   );
 }
-
-export default App;
