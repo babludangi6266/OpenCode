@@ -299,6 +299,84 @@ body {
 }
 
 /* ═══════════════════════════════════════
+   PROJECT IN-DEPTH MODAL & DRAWER STYLES
+   ═══════════════════════════════════════ */
+.project-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(4, 8, 23, 0.85);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.project-modal-dialog {
+  width: 100%;
+  max-width: 1080px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 2rem;
+  border: 1px solid rgba(0, 245, 212, 0.3);
+  background: linear-gradient(165deg, #0a132e 0%, #040817 100%);
+  box-shadow:
+    0 35px 120px rgba(0, 0, 0, 0.9),
+    0 0 50px rgba(0, 245, 212, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.formula-card {
+  border-radius: 1.25rem;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  background: rgba(139, 92, 246, 0.08);
+  font-family: 'JetBrains Mono', monospace;
+  padding: 1.25rem;
+}
+
+.ascii-arch-box {
+  background: #020612;
+  border: 1px solid rgba(0, 245, 212, 0.25);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #00f5d4;
+  overflow-x: auto;
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
+}
+
+.bench-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.875rem;
+}
+.bench-table th {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-weight: 700;
+  color: #00f5d4;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.bench-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+}
+.bench-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* ═══════════════════════════════════════
    ULTRA-PREMIUM NAVBAR STYLES
    ═══════════════════════════════════════ */
 .navbar-floating-capsule {
@@ -330,7 +408,6 @@ body {
   position: relative;
   transition: all 0.3s ease;
 }
-
 .nav-link-pill:hover {
   color: #ffffff;
 }
@@ -434,6 +511,12 @@ body {
   border: 1px solid rgba(139, 92, 246, 0.4);
   color: #c084fc;
   box-shadow: 0 0 15px rgba(139, 92, 246, 0.2);
+}
+.badge-research {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.05));
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  color: #fbbf24;
+  box-shadow: 0 0 15px rgba(251, 191, 36, 0.2);
 }
 
 .project-img-wrap {
@@ -618,6 +701,10 @@ a, button {
   }
   .floating-code-card {
     display: none;
+  }
+  .project-modal-dialog {
+    max-height: 95vh;
+    border-radius: 1.5rem;
   }
 }
 
