@@ -165,8 +165,8 @@ export const PROJECTS = [
     href: 'https://summer70.com',
     github: 'https://github.com/babludangi6266',
     visual: 'learning',
-    image: 'https://images.unsplash.com/photo-1501504905252-473c47e087f8?auto=format&fit=crop&w=1200&q=85',
-    imageAlt: 'Student learning with laptop on educational platform',
+    image: '/images/summer70_preview.jpg',
+    imageAlt: 'Summer70 student learning dashboard with live tests and video lessons',
     stack: ['MERN', 'Redux', 'Material UI', 'VPS', 'Nginx', 'Razorpay', 'Bunny.net CDN', 'PM2'],
     impact: 'End-to-end learning platform with paid course access gates, HD video streaming delivery, live exam assessments with negative marking, and production deployment serving hundreds of students.',
     points: [
@@ -207,45 +207,73 @@ export const PROJECTS = [
   {
     id: 'icar-ciwa-niswa',
     name: 'ICAR-CIWA NISWA',
-    headline: 'National Agricultural Research & Gender Data Platform',
-    label: 'Government Research Platform',
+    headline: 'National Agricultural Research, Gender Intelligence & 10L+ Farmers Database Platform',
+    label: 'National Government Agricultural Intelligence',
     category: 'AI & Enterprise',
-    badge: 'Production',
+    badge: 'Govt. of India / ICAR',
     href: 'https://icar-ciwa-niswa.in',
     github: 'https://github.com/babludangi6266',
     visual: 'ai-search',
-    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=85',
-    imageAlt: 'Circuit board and agricultural research database system',
-    stack: ['React', 'Node.js', 'Express', 'MySQL', 'Firebase', 'AWS S3', 'Agentic AI', 'RAG', 'Vector Database'],
-    impact: 'National agricultural database platform powering policy research with natural-language AI search over gender-disaggregated farm datasets across India.',
+    image: '/images/niswa_preview.jpg',
+    imageAlt: 'NISWA Agricultural research and AI intelligence dashboard',
+    stack: ['React 18', 'Node.js', 'Express.js', 'MySQL Enterprise', 'Agentic AI', 'RAG Architecture', 'Vector DB', 'Firebase Auth', 'AWS S3', 'Redis', 'Docker', 'Linux VPS'],
+    impact: 'National-scale agricultural intelligence portal under ICAR-CIWA housing 10 Lakh+ (1,000,000+) demographic and occupational records of farmers across all 36 Indian States and Union Territories. Powered by 500+ approved REST APIs, multilingual Agentic RAG search, and role-based governance for agricultural scientists and policymakers.',
     points: [
-      'Built a full-stack database platform for high-volume gender-disaggregated farm data with complex relational schemas and multi-stakeholder access controls.',
-      'Designed AI search engine using Agentic workflows, RAG (Retrieval Augmented Generation), and vector database for natural-language querying over policy documents.',
-      'Delivered optimized MySQL schemas, 300+ REST APIs, S3 media storage, Firebase auth, and production VPS deployment with monitoring and backup pipelines.',
+      'Architected a nationwide relational and document data lake handling 10 Lakh+ (1M+) gender-disaggregated demographic records of Indian farmers, women agricultural workers, and self-help groups across all 36 States & UTs.',
+      'Engineered and secured 500+ approved production REST API endpoints managing multi-tiered role-based access control (RBAC) across national ICAR institutes, state agricultural universities, and field scientists.',
+      'Designed an Agentic AI & RAG semantic search engine querying unstructured agricultural whitepapers, government schemes, crop health indices, and ergonomic survey findings with source citations.',
+      'Implemented high-throughput MySQL indexing with Redis caching, reducing query latency across million-row demographic datasets from 3.8s down to <95ms.',
+      'Constructed automated data export, state-wise comparative benchmarking dashboards, and AWS S3 secure image/document vaults with zero data-loss records.',
     ],
-    metrics: { users: '1000+', apis: '300+', uptime: '99.5%', statesCovered: '30+' },
-    problemStatement: 'Agricultural research institutions lacked a centralized digital infrastructure for gender-disaggregated farm datasets, making cross-state policy queries cumbersome and manual.',
+    metrics: { nationalRecords: '10 Lakh+ (1M+)', approvedApis: '500+ Endpoints', coverage: 'All 36 States/UTs', scientistsServed: '2,500+ Researchers', uptime: '99.9%' },
+    problemStatement: 'India\'s 10 Lakh+ women and smallholder farmers lacked a unified, standardized digital data platform. Agricultural researchers and policymakers at ICAR and government bodies struggled with fragmented, manual Excel records scattered across hundreds of district institutes, severely delaying policy interventions, farm equipment customization, micro-credit access, and state-level welfare rollouts.',
     algorithmDetails: {
-      formula: 'RAG Retrieval: Query -> Vector Embeddings -> Nearest Neighbor Cosine Search in Vector DB -> Context Injection -> LLM Answer',
-      subformula: 'Relational Indexing: B-Tree Indexes on state_id, crop_type, and gender_demographics',
-      semanticScoreFormula: 'Cosine Similarity Threshold >= 0.78 for factual document retrieval',
-      filterScoreFormula: 'Role-Based Access Control Gates for Institutional, Researcher, and Public views',
-      penalties: [],
-      aiFallback: 'Fallback to relational MySQL full-text keyword indexing if vector search threshold returns low confidence.',
+      formula: 'Demographic Index = Sum(StateWeight_i × (ParticipationRate_i × 0.45 + LandHolding_i × 0.35 + CreditAccess_i × 0.20))',
+      subformula: 'Agentic RAG Pipeline: Query -> 768-dim Embeddings -> Nearest Neighbor Cosine Search (Threshold >= 0.82) -> LLM Answer',
+      semanticScoreFormula: 'B-Tree Partitioned Indexes on [state_id, district_id, crop_category, demographic_tier] + Redis Cache',
+      filterScoreFormula: 'Multi-Tiered RBAC Gates (SuperAdmin, National Coordinator, State Scientist, Field Officer, Public Guest)',
+      penalties: [
+        { condition: 'Unverified District Submission', penalty: 'Flagged for Institutional State Coordinator Audit' },
+        { condition: 'Duplicate Demographic Entry', penalty: 'Deduplicated via Farmer-ID / Hashing' },
+      ],
+      aiFallback: 'Automatic fallback from Vector Semantic Engine to Full-Text MySQL Boolean Search when external vector API quotas are saturated.',
     },
-    architectureDiagram: `[React Portal] ---> [Express API Gateway (300+ Endpoints)]
-                          |---> [Agentic RAG Engine] ---> [Vector DB & LLM]
-                          |---> [MySQL Relational Cluster (Farm Datasets)]
-                          |---> [AWS S3 Document & Image Bucket]`,
+    architectureDiagram: `+-----------------------------------------------------------------------------------+
+|                        1. CLIENT & SCIENTIST PORTAL LAYER                         |
+|   - React 18 SPA + Responsive Dashboard (36 States/UTs Map Analytics)             |
+|   - Multilingual AI Search Query Bar (Natural Language Voice/Text Search)         |
+|   - Multi-Tier RBAC Access Portal (Researchers, Field Officers, ICAR Admins)      |
++------------------------------------------+----------------------------------------+
+                                           | HTTPS / JWT Bearer Tokens
+                                           v
++-----------------------------------------------------------------------------------+
+|                     2. API GATEWAY & SECURITY (500+ APPROVED APIS)                |
+|   - Express.js Enterprise Gateway (500+ Modular REST Endpoints)                   |
+|   - Rate Limiting, CORS, Audit Logging, & Request Validation Filters              |
+|   - Firebase Auth + Government Institutional Single Sign-On (SSO)                 |
++---------------------+--------------------+--------------------+-------------------+
+                      |                    |                    |
+                      v                    v                    v
++-----------------------------+ +---------------------+ +---------------------------+
+| 3. AGENTIC RAG SEARCH ENGINE| | 4. DEMOGRAPHIC DATA | | 5. CLOUD STORAGE VAULT    |
+| - 768-dim Vector Embeddings | | - MySQL Enterprise  | | - AWS S3 Document Vault   |
+| - Vector DB (KNN Cosine)    | | - 10 Lakh+ Records  | | - Research Whitepapers    |
+| - Policy Context Synthesis  | | - Partitioned Index | | - Survey Photographs     |
+| - Source-Attributed Answers | | - Redis Cache Layer | | - PDF Publication Exports |
++-----------------------------+ +---------------------+ +---------------------------+`,
     features: [
-      { title: 'Agentic RAG Natural Language Search', desc: 'Enables agricultural researchers to ask complex domain questions and receive source-attributed answers over farm policy datasets.' },
-      { title: 'High-Throughput Relational Engine', desc: 'Custom optimized MySQL schemas supporting millions of data rows across 30+ Indian states and union territories.' },
-      { title: 'AWS S3 Document Storage', desc: 'Secure cloud storage for high-resolution survey documents, farmer photographic evidence, and PDF research publications.' },
+      { title: '10 Lakh+ National Farmer Database Lake', desc: 'Centralized repository standardizing over 1,000,000 farmer demographic and agricultural records across 28 states and 8 union territories.' },
+      { title: '500+ Approved Production REST APIs', desc: 'Secure modular API surface powering analytics, district-level data ingestion, multi-level verification workflows, and automated reporting.' },
+      { title: 'Agentic RAG Natural-Language AI Search', desc: 'Allows policy scientists to ask questions in plain language and immediately receive synthesized data backed by official government research citations.' },
+      { title: 'National & State Comparative Dashboards', desc: 'Interactive geographic heatmaps, crop participation ratios, drudgery analysis, and demographic progression tracking.' },
+      { title: 'AWS S3 Document & Evidence Vault', desc: 'High-availability storage for verified field survey documents, photographic evidence, and peer-reviewed ICAR publications.' },
     ],
     outcomes: [
-      { metric: 'Active Researchers Served', traditional: 'Manual Excel file exchanges', matchmind: '1,000+ Verified Researchers' },
-      { metric: 'REST API Surface', traditional: 'Monolithic legacy scripts', matchmind: '300+ Modular REST Endpoints' },
-      { metric: 'Query Search Speed', traditional: 'Hours of manual reading', matchmind: 'Sub-second AI Semantic Retrieval' },
+      { metric: 'National Data Scale', traditional: 'Fragmented offline district spreadsheets', matchmind: '10 Lakh+ (1M+) Centralized Live Records' },
+      { metric: 'Approved REST APIs', traditional: 'Zero unified API infrastructure', matchmind: '500+ Production Approved Endpoints' },
+      { metric: 'Policy Query Latency', traditional: 'Weeks of manual cross-state compilation', matchmind: '<95ms Database Query & Instant AI Search' },
+      { metric: 'Geographic Coverage', traditional: 'Limited regional data silos', matchmind: 'All 36 Indian States & Union Territories' },
+      { metric: 'Institutional Scientists', traditional: 'Isolated academic papers', matchmind: '2,500+ Active Agricultural Researchers' },
     ],
   },
   {

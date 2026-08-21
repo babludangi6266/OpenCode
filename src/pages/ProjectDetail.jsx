@@ -1,15 +1,12 @@
 import { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import Lenis from 'lenis';
 import {
   X, ExternalLink, Code2, ServerCog, Database, Zap, Cpu, Boxes,
   ChevronRight, ChevronLeft, Activity, Globe2, ScanSearch, CheckCircle2,
-  ArrowLeft, Terminal, ArrowUpRight, ShieldCheck, Sparkles, Layers
+  ArrowLeft, Terminal, ArrowUpRight, Sparkles
 } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
-import CyberThreeCanvas from '../components/ui/CyberThreeCanvas';
-import GsapMagneticCard from '../components/ui/GsapMagneticCard';
 
 /* ═══ Inline brand icons ═══ */
 function LinkedinIcon({ size = 16, className = '' }) {
@@ -43,7 +40,6 @@ export default function ProjectDetail() {
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      wheelMultiplier: 0.9,
     });
     function raf(time) {
       lenis.raf(time);
@@ -55,11 +51,11 @@ export default function ProjectDetail() {
 
   if (!project) {
     return (
-      <div className="min-h-screen bg-[#040817] flex items-center justify-center text-white">
-        <div className="text-center p-8 rounded-3xl border border-white/10 bg-[#0a1128]/80 backdrop-blur-xl">
+      <div className="min-h-screen bg-[#ffffff] flex items-center justify-center text-[#000000]">
+        <div className="text-center p-8 rounded-2xl border border-black/10 bg-white shadow-lg">
           <h1 className="text-3xl font-bold mb-4">Project Not Found</h1>
-          <p className="text-slate-400 mb-6">The requested case study could not be located in our repository.</p>
-          <Link to="/projects" className="inline-flex items-center gap-2 rounded-full border border-[#00f5d4] bg-[#00f5d4]/10 px-6 py-2.5 font-bold text-[#00f5d4] hover:bg-[#00f5d4] hover:text-[#040817] transition-all">
+          <p className="text-[#666666] mb-6">The requested case study could not be located.</p>
+          <Link to="/projects" className="btn-partiful-primary">
             <ArrowLeft className="w-4 h-4" /> Return to All Projects
           </Link>
         </div>
@@ -68,346 +64,316 @@ export default function ProjectDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-[#040817] text-white selection:bg-[#00f5d4]/30 selection:text-[#00f5d4] relative overflow-x-hidden">
-      {/* 3D Three.js Interactive Particle Canvas */}
-      <CyberThreeCanvas density={120} className="z-0 opacity-60" />
+    <div className="min-h-screen bg-[#ffffff] text-[#000000]">
+      {/* ═══ TOP NAVIGATION ═══ */}
+      <header className="sticky top-0 z-50 w-full border-b border-[#000000]/10 bg-[#ffffff]/95 backdrop-blur-md px-4 py-3.5 sm:px-8 lg:px-12 xl:px-16">
+        <div className="mx-auto flex w-full max-w-[1700px] items-center justify-between">
+          <div className="flex items-center gap-3.5">
+            <Link to="/" className="group flex items-center gap-3" aria-label="Bablu Dangi">
+              <div className="flex size-10 items-center justify-center rounded-lg bg-[#000000] text-[#ffffff] font-display text-sm font-black transition-transform group-hover:scale-105">
+                BD
+              </div>
+              <span className="hidden sm:inline-block font-display text-base font-bold text-[#000000]">
+                BABLU DANGI
+              </span>
+            </Link>
+            <span className="hidden md:inline-block text-xs font-mono text-[#999999]">/</span>
+            <Link
+              to="/projects"
+              className="text-xs font-mono text-[#666666] hover:text-[#000000]"
+            >
+              Projects
+            </Link>
+            <span className="hidden md:inline-block text-xs font-mono text-[#999999]">/</span>
+            <span className="hidden md:inline-block text-xs font-mono font-bold text-[#000000] truncate max-w-[240px]">{project.name}</span>
+          </div>
 
-      {/* Background Atmosphere */}
-      <div className="mesh-bg" aria-hidden="true" />
-      <div className="cyber-grid-3d" aria-hidden="true" />
-      <div className="laser-beam-horizontal" aria-hidden="true" />
-
-      <div className="relative z-10 w-full">
-        {/* ═══ TOP NAVIGATION BAR ═══ */}
-        <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#040817]/85 backdrop-blur-xl">
-          <div className="mx-auto flex w-full max-w-[1700px] items-center justify-between px-4 py-4 sm:px-8 lg:px-12">
-            <div className="flex items-center gap-4">
-              <Link
-                to="/projects"
-                className="group flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-bold text-slate-200 backdrop-blur transition-all duration-300 hover:border-[#00f5d4]/50 hover:bg-[#00f5d4]/10 hover:text-white"
-              >
-                <ArrowLeft className="h-4 w-4 text-[#00f5d4] transition-transform group-hover:-translate-x-1" />
-                <span>All Projects</span>
-              </Link>
-              <span className="hidden md:inline-block text-xs font-mono text-slate-500">/</span>
-              <span className="hidden md:inline-block text-xs font-mono font-bold text-[#00f5d4]">{project.name}</span>
-            </div>
-
-            <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3">
+            <Link
+              to="/projects"
+              className="btn-partiful-ghost text-xs py-2 px-4"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>All Projects</span>
+            </Link>
+            <a
+              href={project.href}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-partiful-primary text-xs py-2 px-4"
+            >
+              <Globe2 className="h-3.5 w-3.5" />
+              <span>Visit Live</span>
+            </a>
+            {project.github && (
               <a
-                href={project.href}
+                href={project.github}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-[#00f5d4]/40 bg-[#00f5d4]/10 px-4 py-1.5 text-xs font-bold text-[#00f5d4] transition-all hover:bg-[#00f5d4] hover:text-[#040817]"
+                className="grid size-9 place-items-center rounded-lg border border-black/15 text-[#000000] hover:bg-black hover:text-white transition-colors"
+                title="Source Code"
               >
-                <Globe2 className="h-3.5 w-3.5" />
-                <span>Visit Live</span>
+                <GithubIcon size={15} />
               </a>
-              {project.github && (
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* ═══ PANORAMIC HERO (PERIWINKLE WASH) ═══ */}
+      <section className="w-full section-periwinkle-wash border-b border-[#000000]/10 px-4 pt-12 pb-16 sm:px-8 lg:px-12 xl:px-16">
+        <div className="mx-auto max-w-[1700px]">
+          <div className="relative h-[340px] sm:h-[420px] lg:h-[480px] w-full overflow-hidden rounded-3xl border border-black/10 shadow-lg">
+            <img
+              src={project.image}
+              alt={project.imageAlt}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#000000]/90 via-[#000000]/50 to-transparent" />
+
+            <div className="absolute bottom-0 left-0 p-6 sm:p-12 max-w-5xl">
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <span className="rounded-full bg-white text-black px-3.5 py-1 text-xs font-mono font-bold shadow">
+                  {project.category}
+                </span>
+                <span className="rounded-full bg-black text-white px-3.5 py-1 text-xs font-mono font-bold border border-white/20">
+                  {project.badge}
+                </span>
+              </div>
+              <h1 className="font-display text-4xl font-bold text-white sm:text-6xl lg:text-7xl">
+                {project.name}
+              </h1>
+              <p className="mt-4 text-base sm:text-xl text-slate-200 max-w-3xl leading-relaxed font-medium">
+                {project.headline}
+              </p>
+            </div>
+          </div>
+
+          {/* Quick Metrics Strip */}
+          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {Object.entries(project.metrics).map(([key, val]) => (
+              <div
+                key={key}
+                className="partiful-card p-5 text-center bg-white"
+              >
+                <p className="font-display text-3xl font-extrabold text-[#000000]">{val}</p>
+                <p className="mt-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#666666]">
+                  {key.replace(/([A-Z])/g, ' $1').trim()}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ MAIN BODY (2-COLUMN EDITORIAL) ═══ */}
+      <section className="w-full py-16 px-4 sm:px-8 lg:px-12 xl:px-16 border-b border-[#000000]/10">
+        <div className="mx-auto max-w-[1700px] grid grid-cols-1 gap-12 lg:grid-cols-[1fr_420px]">
+          {/* Main Details Stream */}
+          <div className="space-y-16">
+            {/* Problem Statement */}
+            <section className="partiful-card p-8 sm:p-10 bg-white">
+              <div className="flex items-center gap-3.5 mb-6">
+                <div className="grid size-12 place-items-center rounded-xl bg-black text-white">
+                  <ScanSearch className="h-6 w-6" />
+                </div>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#000000]">Problem Statement & Requirements</h2>
+              </div>
+              <p className="text-base sm:text-lg leading-relaxed text-[#444444]">
+                {project.problemStatement}
+              </p>
+            </section>
+
+            {/* Impact */}
+            <section className="partiful-card p-8 sm:p-10 bg-white">
+              <div className="flex items-center gap-3.5 mb-6">
+                <div className="grid size-12 place-items-center rounded-xl bg-black text-white">
+                  <Activity className="h-6 w-6" />
+                </div>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#000000]">Engineered Impact & Results</h2>
+              </div>
+              <p className="text-base sm:text-lg leading-relaxed text-[#222222] mb-8 font-medium">
+                {project.impact}
+              </p>
+              <div className="grid gap-4">
+                {project.points.map((pt, i) => (
+                  <div key={i} className="flex gap-4 rounded-xl border border-black/5 bg-black/[0.02] p-5">
+                    <CheckCircle2 className="h-6 w-6 text-[#000000] shrink-0 mt-0.5" />
+                    <p className="text-sm sm:text-base leading-relaxed text-[#444444] font-medium">{pt}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Architecture Diagram */}
+            <section className="partiful-card p-8 sm:p-10 bg-white">
+              <div className="flex items-center gap-3.5 mb-6">
+                <div className="grid size-12 place-items-center rounded-xl bg-black text-white">
+                  <ServerCog className="h-6 w-6" />
+                </div>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#000000]">Technical Architecture & Topology</h2>
+              </div>
+              <div className="rounded-xl border border-black/15 bg-black text-white p-6 font-mono text-xs sm:text-sm overflow-x-auto whitespace-pre leading-relaxed shadow-inner">
+                {project.architectureDiagram}
+              </div>
+            </section>
+
+            {/* Engineering Features */}
+            <section className="partiful-card p-8 sm:p-10 bg-white">
+              <div className="flex items-center gap-3.5 mb-8">
+                <div className="grid size-12 place-items-center rounded-xl bg-black text-white">
+                  <Boxes className="h-6 w-6" />
+                </div>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#000000]">Key Engineering Modules</h2>
+              </div>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                {project.features.map((feat, i) => (
+                  <div key={i} className="partiful-card p-6 border border-black/10 bg-black/[0.02]">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="font-mono text-xs font-bold text-[#000000]">0{i + 1}.</span>
+                      <h3 className="font-display text-lg font-bold text-[#000000]">{feat.title}</h3>
+                    </div>
+                    <p className="text-sm text-[#555555] leading-relaxed">{feat.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Comparison Benchmark Table */}
+            <section className="partiful-card p-8 sm:p-10 bg-white">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#000000] mb-8">
+                Comparative Benchmark & Efficiency
+              </h2>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse font-sans text-sm">
+                  <thead>
+                    <tr className="border-b border-black/10 font-mono text-xs text-[#666666]">
+                      <th className="py-4 px-6">Evaluation Metric</th>
+                      <th className="py-4 px-6">Traditional Approach</th>
+                      <th className="py-4 px-6 text-[#000000] bg-black/5 font-bold">{project.name} Solution</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-black/5">
+                    {project.outcomes.map((out, i) => (
+                      <tr key={i} className="hover:bg-black/[0.02] transition-colors">
+                        <td className="py-4 px-6 font-bold text-[#000000]">{out.metric}</td>
+                        <td className="py-4 px-6 text-[#666666]">{out.traditional}</td>
+                        <td className="py-4 px-6 font-bold text-[#000000] bg-black/5">{out.matchmind}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          {/* Sticky Sidebar */}
+          <aside className="space-y-8 lg:sticky lg:top-24 h-fit">
+            {/* Tech Stack */}
+            <div className="partiful-card p-7 bg-white">
+              <h3 className="font-display text-xl font-bold text-[#000000] mb-5 flex items-center gap-2.5">
+                <Cpu className="h-5 w-5 text-black" />
+                <span>Full Tech Stack</span>
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {project.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="partiful-pill text-xs font-bold"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Formulas & Mathematical Logic */}
+            <div className="partiful-card p-7 bg-white">
+              <h3 className="font-display text-xl font-bold text-[#000000] mb-5 flex items-center gap-2.5">
+                <Terminal className="h-5 w-5" />
+                <span>Formulas & Logic</span>
+              </h3>
+              <div className="space-y-3 font-mono text-xs">
+                <div className="rounded-xl border border-black/10 bg-black/[0.03] p-4 text-[#000000] overflow-x-auto font-bold">
+                  <p className="text-[10px] text-[#666666] mb-1 font-normal">Formula</p>
+                  {project.algorithmDetails.formula}
+                </div>
+                <div className="rounded-xl border border-black/10 bg-black/[0.03] p-4 text-[#333333] overflow-x-auto">
+                  <p className="text-[10px] text-[#666666] mb-1">Subformula</p>
+                  {project.algorithmDetails.subformula}
+                </div>
+                {project.algorithmDetails.semanticScoreFormula && (
+                  <div className="rounded-xl border border-black/10 bg-black/[0.03] p-4 text-[#333333] overflow-x-auto">
+                    <p className="text-[10px] text-[#666666] mb-1">Boundary / Rule</p>
+                    {project.algorithmDetails.semanticScoreFormula}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Action Box */}
+            <div className="partiful-card p-7 text-center bg-white">
+              <p className="font-display text-lg font-bold text-[#000000] mb-2">Live Production System</p>
+              <p className="text-xs text-[#666666] mb-6">Inspect live deployment or view source code.</p>
+              <div className="flex flex-col gap-3">
                 <a
-                  href={project.github}
+                  href={project.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="grid size-8 place-items-center rounded-full border border-white/10 bg-white/5 text-slate-300 transition-all hover:bg-white hover:text-black"
-                  title="Source Code"
+                  className="btn-partiful-primary justify-center shadow"
                 >
-                  <GithubIcon size={14} />
+                  <Globe2 className="h-4 w-4" />
+                  <span>Launch Live System</span>
                 </a>
-              )}
-            </div>
-          </div>
-        </header>
-
-        {/* ═══ FULL WIDTH PANORAMIC HERO ═══ */}
-        <section className="relative w-full border-b border-white/10 px-4 pt-12 pb-16 sm:px-8 lg:px-12 xl:px-16">
-          <div className="mx-auto max-w-[1700px]">
-            {/* Hero Card Banner with GSAP Magnetic Tilt */}
-            <GsapMagneticCard tiltStrength={6}>
-              <div className="relative h-[340px] sm:h-[420px] lg:h-[500px] w-full overflow-hidden rounded-[2.5rem] border border-white/15 bg-[#0a1128] shadow-[0_0_50px_rgba(0,245,212,0.1)]">
-                <img
-                  src={project.image}
-                  alt={project.imageAlt}
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#040817] via-[#040817]/75 to-transparent" />
-
-                <div className="absolute bottom-0 left-0 p-6 sm:p-10 lg:p-14 max-w-5xl">
-                  <div className="flex flex-wrap items-center gap-3 mb-4">
-                    <span className="rounded-full border border-[#00f5d4]/40 bg-[#00f5d4]/15 px-3.5 py-1 text-xs font-mono font-bold text-[#00f5d4] backdrop-blur-md">
-                      {project.category}
-                    </span>
-                    <span className="rounded-full border border-[#8b5cf6]/40 bg-[#8b5cf6]/15 px-3.5 py-1 text-xs font-mono font-bold text-[#8b5cf6] backdrop-blur-md">
-                      {project.badge}
-                    </span>
-                  </div>
-                  <h1 className="font-display text-4xl font-black text-white sm:text-6xl lg:text-7xl leading-tight">
-                    {project.name}
-                  </h1>
-                  <p className="mt-4 text-base sm:text-xl text-slate-200 leading-relaxed max-w-3xl font-medium">
-                    {project.headline}
-                  </p>
-                </div>
-              </div>
-            </GsapMagneticCard>
-
-            {/* Quick Metrics Strip */}
-            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {Object.entries(project.metrics).map(([key, val]) => (
-                <div
-                  key={key}
-                  className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center backdrop-blur-md transition-all hover:border-[#00f5d4]/30 hover:bg-white/[0.04]"
-                >
-                  <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#00f5d4]">{val}</p>
-                  <p className="mt-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    {key.replace(/([A-Z])/g, ' $1').trim()}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ═══ MAIN CASE STUDY BODY (FULL WIDTH 2-COLUMN LAYOUT) ═══ */}
-        <section className="relative w-full py-16 px-4 sm:px-8 lg:px-12 xl:px-16">
-          <div className="mx-auto max-w-[1700px] grid grid-cols-1 gap-12 lg:grid-cols-[1fr_420px]">
-            {/* Primary Details Stream */}
-            <div className="space-y-16">
-              {/* Problem Statement */}
-              <section className="rounded-3xl border border-white/10 bg-[#0a1128]/50 p-8 sm:p-10 backdrop-blur-xl">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="grid size-12 place-items-center rounded-2xl bg-[#8b5cf6]/15 text-[#8b5cf6] border border-[#8b5cf6]/30">
-                    <ScanSearch className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#8b5cf6]">Context & Challenge</p>
-                    <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">Problem Statement</h2>
-                  </div>
-                </div>
-                <p className="text-base sm:text-lg leading-relaxed text-slate-300">
-                  {project.problemStatement}
-                </p>
-              </section>
-
-              {/* Core Impact & Shipped Outcomes */}
-              <section className="rounded-3xl border border-white/10 bg-[#0a1128]/50 p-8 sm:p-10 backdrop-blur-xl">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="grid size-12 place-items-center rounded-2xl bg-[#00f5d4]/15 text-[#00f5d4] border border-[#00f5d4]/30">
-                    <Activity className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#00f5d4]">Production Value</p>
-                    <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">Engineered Impact</h2>
-                  </div>
-                </div>
-                <p className="text-base sm:text-lg leading-relaxed text-slate-200 mb-8 font-medium">
-                  {project.impact}
-                </p>
-
-                <div className="grid gap-4">
-                  {project.points.map((pt, i) => (
-                    <div key={i} className="flex gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-5">
-                      <CheckCircle2 className="h-6 w-6 text-[#00f5d4] shrink-0 mt-0.5" />
-                      <p className="text-sm sm:text-base leading-relaxed text-slate-300">{pt}</p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              {/* Architecture Diagram */}
-              <section className="rounded-3xl border border-white/10 bg-[#0a1128]/50 p-8 sm:p-10 backdrop-blur-xl">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="grid size-12 place-items-center rounded-2xl bg-[#fbbf24]/15 text-[#fbbf24] border border-[#fbbf24]/30">
-                    <ServerCog className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#fbbf24]">System Topology</p>
-                    <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">Technical Architecture</h2>
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-white/10 bg-black/70 p-6 font-mono text-xs sm:text-sm text-[#00f5d4] overflow-x-auto whitespace-pre leading-relaxed shadow-inner">
-                  {project.architectureDiagram}
-                </div>
-              </section>
-
-              {/* Features Grid */}
-              <section className="rounded-3xl border border-white/10 bg-[#0a1128]/50 p-8 sm:p-10 backdrop-blur-xl">
-                <div className="flex items-center gap-3 mb-8">
-                  <div className="grid size-12 place-items-center rounded-2xl bg-[#ec4899]/15 text-[#ec4899] border border-[#ec4899]/30">
-                    <Boxes className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#ec4899]">Core Capabilities</p>
-                    <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">Key Engineering Modules</h2>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {project.features.map((feat, i) => (
-                    <div key={i} className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 transition-all hover:border-[#00f5d4]/40 hover:bg-white/[0.04]">
-                      <div className="flex items-center gap-2.5 mb-2">
-                        <span className="font-mono text-xs font-bold text-[#00f5d4]">0{i + 1}.</span>
-                        <h3 className="font-display text-lg font-bold text-white">{feat.title}</h3>
-                      </div>
-                      <p className="text-sm leading-relaxed text-slate-300">{feat.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              {/* Implementation Comparison Table */}
-              <section className="rounded-3xl border border-white/10 bg-[#0a1128]/50 p-8 sm:p-10 backdrop-blur-xl">
-                <h2 className="font-display text-2xl font-bold text-white sm:text-3xl mb-8">
-                  Comparative Benchmark & Efficiency
-                </h2>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse font-sans">
-                    <thead>
-                      <tr className="border-b border-white/10 text-xs font-mono uppercase tracking-wider text-slate-400">
-                        <th className="py-4 px-6">Evaluation Metric</th>
-                        <th className="py-4 px-6 text-slate-400">Traditional Approach</th>
-                        <th className="py-4 px-6 text-[#00f5d4] bg-[#00f5d4]/5 rounded-t-xl">{project.name} Solution</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/5 text-sm">
-                      {project.outcomes.map((out, i) => (
-                        <tr key={i} className="hover:bg-white/[0.02] transition-colors">
-                          <td className="py-4 px-6 font-semibold text-white">{out.metric}</td>
-                          <td className="py-4 px-6 text-slate-400">{out.traditional}</td>
-                          <td className="py-4 px-6 font-bold text-[#00f5d4] bg-[#00f5d4]/5">{out.matchmind}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            </div>
-
-            {/* Sidebar Sticky Panel */}
-            <aside className="space-y-8 lg:sticky lg:top-24 h-fit">
-              {/* Tech Stack */}
-              <div className="rounded-3xl border border-white/10 bg-[#0a1128]/70 p-7 backdrop-blur-xl">
-                <h3 className="font-display text-xl font-bold text-white mb-5 flex items-center gap-2">
-                  <Cpu className="h-5 w-5 text-[#8b5cf6]" />
-                  <span>Full Tech Stack</span>
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {project.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-xl border border-[#8b5cf6]/30 bg-[#8b5cf6]/10 px-3.5 py-1.5 text-xs font-bold text-[#8b5cf6]"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Formulas & Mathematical Logic */}
-              <div className="rounded-3xl border border-[#00f5d4]/30 bg-[#00f5d4]/[0.03] p-7 backdrop-blur-xl">
-                <h3 className="font-display text-xl font-bold text-[#00f5d4] mb-5 flex items-center gap-2">
-                  <Terminal className="h-5 w-5" />
-                  <span>Formulas & Logic</span>
-                </h3>
-                <div className="space-y-3 font-mono text-xs">
-                  <div className="rounded-xl border border-white/10 bg-black/60 p-4 text-[#fbbf24] overflow-x-auto">
-                    <p className="text-[10px] uppercase text-slate-500 mb-1">Primary Weight Formula</p>
-                    {project.algorithmDetails.formula}
-                  </div>
-                  <div className="rounded-xl border border-white/10 bg-black/60 p-4 text-[#8b5cf6] overflow-x-auto">
-                    <p className="text-[10px] uppercase text-slate-500 mb-1">Subformula / Index</p>
-                    {project.algorithmDetails.subformula}
-                  </div>
-                  {project.algorithmDetails.semanticScoreFormula && (
-                    <div className="rounded-xl border border-white/10 bg-black/60 p-4 text-[#ec4899] overflow-x-auto">
-                      <p className="text-[10px] uppercase text-slate-500 mb-1">Threshold / Boundary Rule</p>
-                      {project.algorithmDetails.semanticScoreFormula}
-                    </div>
-                  )}
-                  {project.algorithmDetails.filterScoreFormula && (
-                    <div className="rounded-xl border border-white/10 bg-black/60 p-4 text-[#00f5d4] overflow-x-auto">
-                      <p className="text-[10px] uppercase text-slate-500 mb-1">Filter Constraint Score</p>
-                      {project.algorithmDetails.filterScoreFormula}
-                    </div>
-                  )}
-                  {project.algorithmDetails.aiFallback && (
-                    <div className="rounded-xl border border-white/10 bg-black/60 p-4 text-slate-300">
-                      <p className="text-[10px] uppercase text-slate-500 mb-1">Offline Fallback Pipeline</p>
-                      <p className="font-sans text-xs leading-relaxed">{project.algorithmDetails.aiFallback}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Action Box */}
-              <div className="rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.05] to-transparent p-7 text-center backdrop-blur-xl">
-                <p className="font-display text-lg font-bold text-white mb-2">Live Production System</p>
-                <p className="text-xs text-slate-400 mb-6">Explore the live deployment or inspect source code repositories.</p>
-                <div className="flex flex-col gap-3">
+                {project.github && (
                   <a
-                    href={project.href}
+                    href={project.github}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#00f5d4] px-6 py-3.5 text-sm font-extrabold text-[#040817] shadow-[0_0_25px_rgba(0,245,212,0.3)] transition-all hover:scale-105 hover:bg-white"
+                    className="btn-partiful-ghost justify-center"
                   >
-                    <Globe2 className="h-4 w-4" />
-                    <span>Launch Live System</span>
+                    <Code2 className="h-4 w-4" />
+                    <span>View GitHub Repository</span>
                   </a>
-                  {project.github && (
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-bold text-white transition-all hover:bg-white/10"
-                    >
-                      <Code2 className="h-4 w-4" />
-                      <span>View GitHub Repository</span>
-                    </a>
-                  )}
-                </div>
+                )}
               </div>
-            </aside>
-          </div>
-        </section>
-
-        {/* ═══ PROJECT PAGINATION SWITCHER (NEXT / PREVIOUS) ═══ */}
-        <section className="w-full border-t border-white/10 bg-[#02050f] py-16 px-4 sm:px-8 lg:px-12 xl:px-16">
-          <div className="mx-auto max-w-[1700px]">
-            <p className="text-center font-mono text-xs uppercase tracking-[0.3em] text-slate-500 mb-8">
-              Browse More Systems
-            </p>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <Link
-                to={`/projects/${prevProject.id}`}
-                className="group flex items-center justify-between rounded-3xl border border-white/10 bg-white/[0.02] p-8 backdrop-blur transition-all hover:border-[#00f5d4]/40 hover:bg-white/[0.05]"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="grid size-12 place-items-center rounded-2xl border border-white/10 bg-white/5 text-slate-300 group-hover:border-[#00f5d4] group-hover:text-[#00f5d4] transition-colors">
-                    <ChevronLeft className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">Previous Project</span>
-                    <h4 className="font-display text-xl font-bold text-white group-hover:text-[#00f5d4] transition-colors">{prevProject.name}</h4>
-                  </div>
-                </div>
-              </Link>
-
-              <Link
-                to={`/projects/${nextProject.id}`}
-                className="group flex items-center justify-between rounded-3xl border border-white/10 bg-white/[0.02] p-8 backdrop-blur transition-all hover:border-[#00f5d4]/40 hover:bg-white/[0.05] sm:flex-row-reverse"
-              >
-                <div className="flex items-center gap-4 sm:flex-row-reverse">
-                  <div className="grid size-12 place-items-center rounded-2xl border border-white/10 bg-white/5 text-slate-300 group-hover:border-[#00f5d4] group-hover:text-[#00f5d4] transition-colors">
-                    <ChevronRight className="h-6 w-6" />
-                  </div>
-                  <div className="sm:text-right">
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">Next Project</span>
-                    <h4 className="font-display text-xl font-bold text-white group-hover:text-[#00f5d4] transition-colors">{nextProject.name}</h4>
-                  </div>
-                </div>
-              </Link>
             </div>
+          </aside>
+        </div>
+      </section>
+
+      {/* ═══ PROJECT PAGINATION SWITCHER ═══ */}
+      <section className="w-full bg-[#ffffff] py-16 px-4 sm:px-8 lg:px-12 xl:px-16">
+        <div className="mx-auto max-w-[1700px]">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <Link
+              to={`/projects/${prevProject.id}`}
+              className="partiful-card flex items-center gap-4 p-7 hover:border-black transition-all bg-white"
+            >
+              <div className="grid size-12 place-items-center rounded-xl bg-black text-white">
+                <ChevronLeft className="h-6 w-6" />
+              </div>
+              <div>
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#666666]">Previous Project</span>
+                <h4 className="font-display text-xl font-bold text-[#000000] mt-1">{prevProject.name}</h4>
+              </div>
+            </Link>
+
+            <Link
+              to={`/projects/${nextProject.id}`}
+              className="partiful-card flex items-center justify-between p-7 hover:border-black transition-all bg-white sm:flex-row-reverse"
+            >
+              <div className="grid size-12 place-items-center rounded-xl bg-black text-white">
+                <ChevronRight className="h-6 w-6" />
+              </div>
+              <div className="sm:text-right">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#666666]">Next Project</span>
+                <h4 className="font-display text-xl font-bold text-[#000000] mt-1">{nextProject.name}</h4>
+              </div>
+            </Link>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }
