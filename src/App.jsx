@@ -1068,9 +1068,9 @@ function HeroSection() {
               transition={{ delay: 0.35, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.5rem] font-extrabold leading-[1.08] tracking-[-0.03em]"
             >
-              <span className="block text-white">Shipping</span>
-              <span className="block gradient-text">Production Systems</span>
-              <span className="block text-white">That Scale.</span>
+              <span className="block text-white">Bablu Dangi —</span>
+              <span className="block gradient-text">Full Stack Engineer</span>
+              <span className="block text-white">Shipping Systems That Scale.</span>
             </motion.h1>
 
             <motion.p
