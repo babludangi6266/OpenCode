@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Lenis from 'lenis';
 import {
   Code2, ChevronRight, Rocket, ServerCog, ArrowLeft, ArrowUpRight,
   BrainCircuit, Database, Cpu, Globe2, Search,
@@ -33,18 +32,8 @@ export default function Projects() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    // Smooth scroll is provided globally by <EffectsRoot />
     window.scrollTo(0, 0);
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
-    function raf(time) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
-    return () => lenis.destroy();
   }, []);
 
   const categories = [

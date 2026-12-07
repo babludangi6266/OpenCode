@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import Lenis from 'lenis';
 import {
   X, ExternalLink, Code2, ServerCog, Database, Zap, Cpu, Boxes,
   ChevronRight, ChevronLeft, Activity, Globe2, ScanSearch, CheckCircle2,
@@ -35,18 +34,8 @@ export default function ProjectDetail() {
   const nextProject = currentIndex < PROJECTS.length - 1 ? PROJECTS[currentIndex + 1] : PROJECTS[0];
 
   useEffect(() => {
+    // Smooth scroll is provided globally by <EffectsRoot />
     window.scrollTo(0, 0);
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
-    function raf(time) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
-    return () => lenis.destroy();
   }, [id]);
 
   if (!project) {

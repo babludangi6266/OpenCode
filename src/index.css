@@ -291,3 +291,56 @@ body {
     transparent 100%
   );
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   LETTER PORTAL
+   ═══════════════════════════════════════════════════════════════ */
+.lp-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.lp-letter {
+  display: inline-block;
+  will-change: transform;
+}
+/* After the animation, go back to normal inline text so underlines etc. stay continuous */
+.lp-flat .lp-word,
+.lp-flat .lp-letter {
+  display: inline;
+  will-change: auto;
+}
+/* Hidden until the portal opens (prevents a flash of the finished heading) */
+.lp-pending .lp-letter {
+  opacity: 0;
+}
+.lp-ring {
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px));
+  filter: drop-shadow(0 0 18px rgba(166, 104, 255, 0.55));
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FLAVOR SPIN
+   ═══════════════════════════════════════════════════════════════ */
+.fs-stage {
+  perspective: 1400px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.fs-stage:active {
+  cursor: grabbing;
+}
+.fs-ring {
+  transform-style: preserve-3d;
+  position: relative;
+}
+.fs-card {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
+}

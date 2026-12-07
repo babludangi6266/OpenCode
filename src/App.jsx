@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import Home from './pages/Home';
 import Projects from './pages/Projects';
 import ProjectDetail from './pages/ProjectDetail';
+import EffectsRoot from './effects/EffectsRoot';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -21,6 +22,8 @@ export default function App() {
         <Route path="/projects" element={<Projects />} />
         <Route path="/projects/:id" element={<ProjectDetail />} />
       </Routes>
+      {/* Shared smooth scroll + Jelly Scroll + Gravity Pages (must render after Routes) */}
+      <EffectsRoot />
     </Router>
   );
 }

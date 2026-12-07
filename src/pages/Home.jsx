@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Lenis from 'lenis';
+import ParticleScatter from '../effects/ParticleScatter';
+import LetterPortal from '../effects/LetterPortal';
+import FlavorSpin from '../effects/FlavorSpin';
+import HeroVideo from '../effects/HeroVideo';
+import { HERO_VIDEO } from '../data/media';
 import {
   ArrowUpRight, ArrowRight, BrainCircuit, Code2, Database, GitBranch,
   Rocket, ScanSearch, ServerCog, Mail, Phone, Heart, Layers,
@@ -32,6 +36,12 @@ function GithubIcon({ size = 16, className = '' }) {
 /* ═══════════════════════════════════════════════════════════════
    DATA STRUCTURES
    ═══════════════════════════════════════════════════════════════ */
+const HERO_HEADLINE = [
+  { text: 'Building Systems That ' },
+  { text: 'Scale', className: 'underline decoration-[#000000] decoration-wavy decoration-2' },
+  { text: ' & Power Value.' },
+];
+
 const NAV_ITEMS = ['About', 'Services', 'Skills', 'Projects', 'Architecture', 'Experience', 'Contact'];
 
 const SKILLS_ROW_1 = [
@@ -367,8 +377,12 @@ function HeroSection() {
           alt="Tech collaboration and celebration party"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
+        {/* Optional AI-generated hero loop (renders nothing if the file isn't there) */}
+        <HeroVideo src={HERO_VIDEO} />
         {/* Party Pink to Mauve Gradient Overlay */}
         <div className="absolute inset-0 hero-photography-overlay" />
+        {/* Particle Scatter: dots that scatter from the cursor and spring back */}
+        <ParticleScatter className="z-[5]" />
 
         <div className="relative z-10 mx-auto w-full max-w-[1700px]">
           <div className="grid gap-12 lg:grid-cols-[1.25fr_0.95fr] items-center">
@@ -382,9 +396,12 @@ function HeroSection() {
                 <span>Full-Stack & AI Systems Engineer • 2+ Years Experience</span>
               </div>
 
-              <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-bold tracking-tight text-[#000000] leading-[1.04]">
-                Building Systems That <span className="underline decoration-[#000000] decoration-wavy decoration-2">Scale</span> & Power Value.
-              </h1>
+              {/* Letter Portal: letters fly out of a glowing ring; hover to replay */}
+              <LetterPortal
+                as="h1"
+                segments={HERO_HEADLINE}
+                className="font-display text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-bold tracking-tight text-[#000000] leading-[1.04]"
+              />
 
               <p className="mt-6 text-base sm:text-xl font-medium leading-relaxed text-[#111111] max-w-2xl">
                 Specialized in high-concurrency MERN, Java Spring Boot backends, Agentic AI search architectures, and zero-downtime production cloud deployments.
@@ -861,20 +878,7 @@ function PremiumFooter() {
    MAIN HOME APP WITH LENIS SMOOTH SCROLL
    ═══════════════════════════════════════════════════════════════ */
 export default function Home() {
-  useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
-    function raf(time) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
-    return () => lenis.destroy();
-  }, []);
-
+  // Smooth scroll, Jelly Scroll and Gravity drops are provided globally by <EffectsRoot />
   return (
     <div className="min-h-screen bg-[#ffffff] text-[#000000]">
       {/* Top Announcement Banner (Party Pink gradient) */}
@@ -973,6 +977,18 @@ export default function Home() {
               <ArrowRight className="h-5 w-5" />
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* FLAVOR SPIN */}
+      <section id="flavors" className="relative w-full overflow-hidden bg-[#ffffff] px-4 py-24 sm:px-8 lg:px-12 xl:px-16 border-b border-[#000000]/10">
+        <div className="mx-auto max-w-[1700px]">
+          <SectionHeading
+            eyebrow="Pick a Flavor"
+            title="Spin through the systems I've shipped."
+            description="Drag the ring, use the arrows, or hit spin — every flavor is a real production project."
+          />
+          <FlavorSpin />
         </div>
       </section>
 
